@@ -50,12 +50,12 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     goHome();
   }
   async function signUp(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return toast.error("Use at least 8 characters for the password");
+    if (password.length < 8) { toast.error("Use at least 8 characters for the password"); return; }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -63,7 +63,7 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: fullName } },
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSent(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
   }
   async function forgot(e: FormEvent) {
@@ -73,7 +73,7 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setSent(`If ${email} has an account, a reset link is on its way.`);
   }
 

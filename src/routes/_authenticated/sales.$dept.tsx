@@ -1,0 +1,225 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Pencil, Plus, Search } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ConfirmDelete, Empty, Money, MonthPicker, PageHeader, Pager, Panel, StatCard } from "@/components/app/ui-kit";
+import { SaleDialog } from "@/components/app/sale-dialog";
+import { deptBySlug } from "@/lib/departments";
+import { fmtDate, monthEnd, monthStart, mwk, mwkShort, todayISO } from "@/lib/format";
+import { canDeleteRecords, canEnterSales } from "@/lib/roles";
+import { requireArea } from "@/lib/session";
+
+export const Route = createFileRoute("/_authenticated/sales/$dept")({
+  beforeLoad: ({ context, params }) => {
+    requireArea(context.roles, "sales");
+    if (!deptBySlug(params.dept)) throw notFound();
+  },
+  head: ({ params }) => ({ meta: [{ title: `${deptBySlug(params.dept)?.label ?? "Sales"} sales — TSOMS` }] }),
+  component: SalesPage,
+});
+
+const PAGE = 50;
+type Sale = Tables<"sales_transactions">;
+
+function SalesPage() {
+  const { dept: slug } = Route.useParams();
+  const dept = deptBySlug(slug)!;
+  const { roles } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const [month, setMonth] = useState(monthStart(todayISO()));
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Sale | null>(null);
+  const start = month;
+  const end = monthEnd(month);
+
+  const { data: summary } = useQuery({
+    queryKey: ["report", "dept-summary", start, end],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("dept_summary", { p_start: start, p_end: end });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const s = summary?.find((r) => r.department === dept.name);
+
+  const { data: top = [] } = useQuery({
+    queryKey: ["report", "items", dept.name, start, end],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("item_sales", { p_department: dept.name, p_start: start, p_end: end });
+      if (error) throw error;
+      return data.slice(0, 6);
+    },
+  });
+
+  const { data, isFetching } = useQuery({
+    queryKey: ["sales", dept.name, start, end, search, page],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      let q = supabase
+        .from("sales_transactions")
+        .select("*", { count: "exact" })
+        .eq("department", dept.name)
+        .gte("tx_date", start)
+        .lte("tx_date", end)
+        .order("tx_date", { ascending: false })
+        .order("created_at", { ascending: false })
+        .range(page * PAGE, page * PAGE + PAGE - 1);
+      const t = search.trim().replace(/[,()]/g, " ");
+      if (t) q = q.or(`customer_name_upper.ilike.%${t}%,item_name.ilike.%${t}%,invoice_no.ilike.%${t}%`);
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return { rows: data, count: count ?? 0 };
+    },
+  });
+
+  async function remove(id: string) {
+    const { error } = await supabase.from("sales_transactions").delete().eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Sale deleted");
+    qc.invalidateQueries({ queryKey: ["sales"] });
+    qc.invalidateQueries({ queryKey: ["report"] });
+  }
+
+  const canEdit = canEnterSales(roles);
+  const topMax = Math.max(1, ...top.map((t) => Number(t.total_sales)));
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Department sales"
+        title={dept.label}
+        subtitle={dept.rateCard ? "Prices come from the rate card: product, day type and time slot." : "Prices come from the price catalog. You can override a price on any sale."}
+        actions={
+          <>
+            <MonthPicker value={month} onChange={(m) => { setMonth(m); setPage(0); }} />
+            {canEdit && (
+              <Button onClick={() => { setEditing(null); setOpen(true); }}>
+                <Plus /> New sale
+              </Button>
+            )}
+          </>
+        }
+      />
+      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard tone="ink" label="Sales this month" value={mwkShort(s?.total_sales)} hint={`${s?.tx_count ?? 0} entries`} />
+        <StatCard label="Collected" value={mwkShort(s?.total_settled)} hint={`Cash ${mwkShort(s?.cash)} · Airtel ${mwkShort(s?.airtel)} · Bank ${mwkShort(s?.bank)}`} />
+        <StatCard tone="danger" label="New credit (debt)" value={mwkShort(s?.debt_created)} hint="Unpaid sales to named customers" />
+        <StatCard label="Complimentary" value={mwkShort(s?.complimentary)} hint={Number(s?.overpaid) > 0 ? `Overpaid entries: ${mwk(s?.overpaid)}` : "Management / volunteer items"} />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
+        <Panel
+          bodyClassName="p-0"
+          title="Transactions"
+          actions={
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input className="h-9 w-64 pl-8" placeholder="Customer, product or invoice" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
+            </div>
+          }
+        >
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="text-xs">
+                  <TableHead>Date</TableHead>
+                  <TableHead>Inv/CS</TableHead>
+                  <TableHead>Customer</TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead className="text-right">Qty</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="text-right">Cash</TableHead>
+                  <TableHead className="text-right">Airtel</TableHead>
+                  <TableHead className="text-right">Bank</TableHead>
+                  <TableHead className="text-right">Dr</TableHead>
+                  <TableHead className="text-right">Balance</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody className={isFetching ? "opacity-70" : ""}>
+                {data?.rows.map((r) => (
+                  <TableRow key={r.id} className="text-sm">
+                    <TableCell className="whitespace-nowrap figures text-xs">{fmtDate(r.tx_date)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{r.invoice_no}</TableCell>
+                    <TableCell className="max-w-40 truncate">
+                      {r.customer_name_upper || <span className="text-muted-foreground">Walk-in</span>}
+                      {r.is_complimentary && <Badge variant="muted" className="ml-1">comp</Badge>}
+                    </TableCell>
+                    <TableCell className="max-w-48">
+                      <div className="truncate">{r.item_name}</div>
+                      {(r.day_type || r.time_slot) && (
+                        <div className="text-[11px] text-muted-foreground">{[r.day_type, r.time_slot].filter(Boolean).join(" · ")}</div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right figures">{Number(r.qty)}</TableCell>
+                    <TableCell className="text-right"><Money value={r.unit_price} /></TableCell>
+                    <TableCell className="text-right font-medium"><Money value={r.total_net} /></TableCell>
+                    <TableCell className="text-right"><Money value={r.paid_cash} /></TableCell>
+                    <TableCell className="text-right"><Money value={r.paid_airtel} /></TableCell>
+                    <TableCell className="text-right"><Money value={r.paid_bank} /></TableCell>
+                    <TableCell className="text-right"><Money value={r.paid_dr_credit} /></TableCell>
+                    <TableCell className="text-right">
+                      {Number(r.balance_check) > 0 ? (
+                        <Badge variant={r.is_complimentary ? "muted" : "danger"} className="figures">{mwk(r.balance_check).replace("MWK ", "")}</Badge>
+                      ) : Number(r.balance_check) < 0 ? (
+                        <Badge variant="warning" className="figures">{mwk(r.balance_check).replace("MWK ", "")}</Badge>
+                      ) : (
+                        <span className="text-xs text-success">Paid</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
+                      {canEdit && (
+                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Edit" onClick={() => { setEditing(r); setOpen(true); }}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                      {canDeleteRecords(roles) && <ConfirmDelete what="this sale" onConfirm={() => remove(r.id)} />}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {data && data.rows.length === 0 && <Empty>No sales for this month yet.</Empty>}
+          </div>
+          <div className="px-4 pb-3">
+            <Pager page={page} pageSize={PAGE} total={data?.count ?? 0} onPage={setPage} />
+          </div>
+        </Panel>
+        <Panel title="Best sellers">
+          {top.length === 0 ? (
+            <Empty>Nothing sold yet.</Empty>
+          ) : (
+            <ul className="space-y-3">
+              {top.map((t) => (
+                <li key={t.item_name}>
+                  <div className="flex justify-between gap-2 text-sm">
+                    <span className="truncate">{t.item_name}</span>
+                    <span className="figures text-xs text-muted-foreground">{Number(t.qty)}×</span>
+                  </div>
+                  <div className="mt-1 h-1.5 rounded-full bg-muted">
+                    <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(Number(t.total_sales) / topMax) * 100}%` }} />
+                  </div>
+                  <div className="mt-0.5 figures text-xs text-muted-foreground">{mwk(t.total_sales)}</div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+      <SaleDialog dept={dept} open={open} onOpenChange={setOpen} editing={editing} />
+    </div>
+  );
+}

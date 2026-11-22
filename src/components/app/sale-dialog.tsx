@@ -80,7 +80,7 @@ export function SaleDialog({
     () => (f.item ? findPrice(catalog, { department: dept.name, item: f.item, dayType: f.day_type || null, timeSlot: f.time_slot || null, date: f.tx_date }) : undefined),
     [catalog, dept.name, f.item, f.day_type, f.time_slot, f.tx_date],
   );
-  const catalogPrice = match ? Number(match.unit_price) * (1 - Number(match.discount || 0) / (Number(match.discount) > 1 ? Number(match.unit_price) || 1 : 1)) : undefined;
+  const catalogPrice = match ? Math.max(0, Number(match.unit_price) - Number(match.discount || 0)) : undefined;
 
   useEffect(() => {
     if (!f.priceTouched && catalogPrice !== undefined) set({ unit_price: String(catalogPrice) });
