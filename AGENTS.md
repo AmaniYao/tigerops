@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (TSOMS)
+
+- Roles live only in `public.user_roles` (admin/finance/staff) and are checked with `has_role`/`has_any_role`; RLS on every table mirrors `AREA_ACCESS` in `src/lib/roles.ts` — change both together. Why: UI gating alone is bypassable.
+- The first account to sign up becomes admin (trigger `handle_new_user`); later sign-ups get no role until an admin assigns one. Why: internal business data must not open to anyone who registers.
+- Debt is computed live by the `debt_lines` / `customer_balances` views (unpaid sale balance minus payments, oldest-first per name key) — never stored. Why: balances stay correct when sales or payments are edited.
+- Reports aggregate in SQL functions (`dept_summary`, `monthly_sales`, …) and lists page with `.range()` or `fetchAll`. Why: the data API returns at most 1000 rows per request.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only, `ssr: false`) and call `requireArea` in `beforeLoad`. Why: the session is in browser storage.
