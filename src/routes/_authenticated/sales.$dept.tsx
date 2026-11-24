@@ -8,8 +8,24 @@ import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ConfirmDelete, Empty, Money, MonthPicker, PageHeader, Pager, Panel, StatCard } from "@/components/app/ui-kit";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  ConfirmDelete,
+  Empty,
+  Money,
+  MonthPicker,
+  PageHeader,
+  Pager,
+  Panel,
+  StatCard,
+} from "@/components/app/ui-kit";
 import { SaleDialog } from "@/components/app/sale-dialog";
 import { deptBySlug } from "@/lib/departments";
 import { fmtDate, monthEnd, monthStart, mwk, mwkShort, todayISO } from "@/lib/format";
@@ -21,7 +37,9 @@ export const Route = createFileRoute("/_authenticated/sales/$dept")({
     requireArea(context.roles, "sales");
     if (!deptBySlug(params.dept)) throw notFound();
   },
-  head: ({ params }) => ({ meta: [{ title: `${deptBySlug(params.dept)?.label ?? "Sales"} sales — TSOMS` }] }),
+  head: ({ params }) => ({
+    meta: [{ title: `${deptBySlug(params.dept)?.label ?? "Sales"} sales — TSOMS` }],
+  }),
   component: SalesPage,
 });
 
@@ -54,7 +72,11 @@ function SalesPage() {
   const { data: top = [] } = useQuery({
     queryKey: ["report", "items", dept.name, start, end],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("item_sales", { p_department: dept.name, p_start: start, p_end: end });
+      const { data, error } = await supabase.rpc("item_sales", {
+        p_department: dept.name,
+        p_start: start,
+        p_end: end,
+      });
       if (error) throw error;
       return data.slice(0, 6);
     },
@@ -74,7 +96,8 @@ function SalesPage() {
         .order("created_at", { ascending: false })
         .range(page * PAGE, page * PAGE + PAGE - 1);
       const t = search.trim().replace(/[,()]/g, " ");
-      if (t) q = q.or(`customer_name_upper.ilike.%${t}%,item_name.ilike.%${t}%,invoice_no.ilike.%${t}%`);
+      if (t)
+        q = q.or(`customer_name_upper.ilike.%${t}%,item_name.ilike.%${t}%,invoice_no.ilike.%${t}%`);
       const { data, error, count } = await q;
       if (error) throw error;
       return { rows: data, count: count ?? 0 };
@@ -100,12 +123,27 @@ function SalesPage() {
       <PageHeader
         eyebrow="Department sales"
         title={dept.label}
-        subtitle={dept.rateCard ? "Prices come from the rate card: product, day type and time slot." : "Prices come from the price catalog. You can override a price on any sale."}
+        subtitle={
+          dept.rateCard
+            ? "Prices come from the rate card: product, day type and time slot."
+            : "Prices come from the price catalog. You can override a price on any sale."
+        }
         actions={
           <>
-            <MonthPicker value={month} onChange={(m) => { setMonth(m); setPage(0); }} />
+            <MonthPicker
+              value={month}
+              onChange={(m) => {
+                setMonth(m);
+                setPage(0);
+              }}
+            />
             {canEdit && (
-              <Button onClick={() => { setEditing(null); setOpen(true); }}>
+              <Button
+                onClick={() => {
+                  setEditing(null);
+                  setOpen(true);
+                }}
+              >
                 <Plus /> New sale
               </Button>
             )}
@@ -113,10 +151,32 @@ function SalesPage() {
         }
       />
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard tone="ink" label="Sales this month" value={mwkShort(s?.total_sales)} hint={`${s?.tx_count ?? 0} entries`} />
-        <StatCard label="Collected" value={mwkShort(s?.total_settled)} hint={`Cash ${mwkShort(s?.cash)} · Airtel ${mwkShort(s?.airtel)} · Bank ${mwkShort(s?.bank)}`} />
-        <StatCard tone="danger" label="New credit (debt)" value={mwkShort(s?.debt_created)} hint="Unpaid sales to named customers" />
-        <StatCard label="Complimentary" value={mwkShort(s?.complimentary)} hint={Number(s?.overpaid) > 0 ? `Overpaid entries: ${mwk(s?.overpaid)}` : "Management / volunteer items"} />
+        <StatCard
+          tone="ink"
+          label="Sales this month"
+          value={mwkShort(s?.total_sales)}
+          hint={`${s?.tx_count ?? 0} entries`}
+        />
+        <StatCard
+          label="Collected"
+          value={mwkShort(s?.total_settled)}
+          hint={`Cash ${mwkShort(s?.cash)} · Airtel ${mwkShort(s?.airtel)} · Bank ${mwkShort(s?.bank)}`}
+        />
+        <StatCard
+          tone="danger"
+          label="New credit (debt)"
+          value={mwkShort(s?.debt_created)}
+          hint="Unpaid sales to named customers"
+        />
+        <StatCard
+          label="Complimentary"
+          value={mwkShort(s?.complimentary)}
+          hint={
+            Number(s?.overpaid) > 0
+              ? `Overpaid entries: ${mwk(s?.overpaid)}`
+              : "Management / volunteer items"
+          }
+        />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
@@ -126,7 +186,15 @@ function SalesPage() {
           actions={
             <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input className="h-9 w-64 pl-8" placeholder="Customer, product or invoice" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} />
+              <Input
+                className="h-9 w-64 pl-8"
+                placeholder="Customer, product or invoice"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(0);
+                }}
+              />
             </div>
           }
         >
@@ -152,41 +220,81 @@ function SalesPage() {
               <TableBody className={isFetching ? "opacity-70" : ""}>
                 {data?.rows.map((r) => (
                   <TableRow key={r.id} className="text-sm">
-                    <TableCell className="whitespace-nowrap figures text-xs">{fmtDate(r.tx_date)}</TableCell>
+                    <TableCell className="whitespace-nowrap figures text-xs">
+                      {fmtDate(r.tx_date)}
+                    </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{r.invoice_no}</TableCell>
                     <TableCell className="max-w-40 truncate">
-                      {r.customer_name_upper || <span className="text-muted-foreground">Walk-in</span>}
-                      {r.is_complimentary && <Badge variant="muted" className="ml-1">comp</Badge>}
+                      {r.customer_name_upper || (
+                        <span className="text-muted-foreground">Walk-in</span>
+                      )}
+                      {r.is_complimentary && (
+                        <Badge variant="muted" className="ml-1">
+                          comp
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell className="max-w-48">
                       <div className="truncate">{r.item_name}</div>
                       {(r.day_type || r.time_slot) && (
-                        <div className="text-[11px] text-muted-foreground">{[r.day_type, r.time_slot].filter(Boolean).join(" · ")}</div>
+                        <div className="text-[11px] text-muted-foreground">
+                          {[r.day_type, r.time_slot].filter(Boolean).join(" · ")}
+                        </div>
                       )}
                     </TableCell>
                     <TableCell className="text-right figures">{Number(r.qty)}</TableCell>
-                    <TableCell className="text-right"><Money value={r.unit_price} /></TableCell>
-                    <TableCell className="text-right font-medium"><Money value={r.total_net} /></TableCell>
-                    <TableCell className="text-right"><Money value={r.paid_cash} /></TableCell>
-                    <TableCell className="text-right"><Money value={r.paid_airtel} /></TableCell>
-                    <TableCell className="text-right"><Money value={r.paid_bank} /></TableCell>
-                    <TableCell className="text-right"><Money value={r.paid_dr_credit} /></TableCell>
+                    <TableCell className="text-right">
+                      <Money value={r.unit_price} />
+                    </TableCell>
+                    <TableCell className="text-right font-medium">
+                      <Money value={r.total_net} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Money value={r.paid_cash} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Money value={r.paid_airtel} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Money value={r.paid_bank} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Money value={r.paid_dr_credit} />
+                    </TableCell>
                     <TableCell className="text-right">
                       {Number(r.balance_check) > 0 ? (
-                        <Badge variant={r.is_complimentary ? "muted" : "danger"} className="figures">{mwk(r.balance_check).replace("MWK ", "")}</Badge>
+                        <Badge
+                          variant={r.is_complimentary ? "muted" : "danger"}
+                          className="figures"
+                        >
+                          {mwk(r.balance_check).replace("MWK ", "")}
+                        </Badge>
                       ) : Number(r.balance_check) < 0 ? (
-                        <Badge variant="warning" className="figures">{mwk(r.balance_check).replace("MWK ", "")}</Badge>
+                        <Badge variant="warning" className="figures">
+                          {mwk(r.balance_check).replace("MWK ", "")}
+                        </Badge>
                       ) : (
                         <span className="text-xs text-success">Paid</span>
                       )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right">
                       {canEdit && (
-                        <Button size="icon" variant="ghost" className="h-7 w-7" aria-label="Edit" onClick={() => { setEditing(r); setOpen(true); }}>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          aria-label="Edit"
+                          onClick={() => {
+                            setEditing(r);
+                            setOpen(true);
+                          }}
+                        >
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
                       )}
-                      {canDeleteRecords(roles) && <ConfirmDelete what="this sale" onConfirm={() => remove(r.id)} />}
+                      {canDeleteRecords(roles) && (
+                        <ConfirmDelete what="this sale" onConfirm={() => remove(r.id)} />
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -210,9 +318,14 @@ function SalesPage() {
                     <span className="figures text-xs text-muted-foreground">{Number(t.qty)}×</span>
                   </div>
                   <div className="mt-1 h-1.5 rounded-full bg-muted">
-                    <div className="h-1.5 rounded-full bg-primary" style={{ width: `${(Number(t.total_sales) / topMax) * 100}%` }} />
+                    <div
+                      className="h-1.5 rounded-full bg-primary"
+                      style={{ width: `${(Number(t.total_sales) / topMax) * 100}%` }}
+                    />
                   </div>
-                  <div className="mt-0.5 figures text-xs text-muted-foreground">{mwk(t.total_sales)}</div>
+                  <div className="mt-0.5 figures text-xs text-muted-foreground">
+                    {mwk(t.total_sales)}
+                  </div>
                 </li>
               ))}
             </ul>

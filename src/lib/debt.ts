@@ -32,7 +32,11 @@ export function allocateOldestFirst(debts: DebtItem[], totalPaid: number) {
 
 export type ReminderPriority = "High" | "Medium" | "Not due";
 
-export function reminderPriority(daysOverdue: number, graceDays: number, highDays: number): ReminderPriority {
+export function reminderPriority(
+  daysOverdue: number,
+  graceDays: number,
+  highDays: number,
+): ReminderPriority {
   if (daysOverdue > highDays) return "High";
   if (daysOverdue > graceDays) return "Medium";
   return "Not due";

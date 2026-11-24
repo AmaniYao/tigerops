@@ -9,9 +9,16 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "TSOMS — Tiger Sports Commercial Management System" },
-      { name: "description", content: "Record sales, track customer debts, payments, stock and expenses for every Tiger Sports department." },
+      {
+        name: "description",
+        content:
+          "Record sales, track customer debts, payments, stock and expenses for every Tiger Sports department.",
+      },
       { property: "og:title", content: "TSOMS — Tiger Sports Commercial Management System" },
-      { property: "og:description", content: "Sales, debts, payments, stock and expenses for every Tiger Sports department." },
+      {
+        property: "og:description",
+        content: "Sales, debts, payments, stock and expenses for every Tiger Sports department.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -20,10 +27,26 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURES = [
-  { icon: ClipboardList, title: "Every department", text: "Food, beverages, coffee, pool, padel and multipurpose sales in one place." },
-  { icon: BadgeDollarSign, title: "Debts that add up", text: "Payments settle the oldest debt first, with aging and reminders." },
-  { icon: LineChart, title: "Live reports", text: "Dashboard, monthly report, executive summary and reconciliation." },
-  { icon: ShieldCheck, title: "Right access", text: "Staff, finance and admin each see only what they should." },
+  {
+    icon: ClipboardList,
+    title: "Every department",
+    text: "Food, beverages, coffee, pool, padel and multipurpose sales in one place.",
+  },
+  {
+    icon: BadgeDollarSign,
+    title: "Debts that add up",
+    text: "Payments settle the oldest debt first, with aging and reminders.",
+  },
+  {
+    icon: LineChart,
+    title: "Live reports",
+    text: "Dashboard, monthly report, executive summary and reconciliation.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Right access",
+    text: "Staff, finance and admin each see only what they should.",
+  },
 ];
 
 function Index() {
@@ -37,19 +60,25 @@ function Index() {
       <div className="h-2 tiger-stripe" />
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <BrandMark />
-        <Button asChild variant="outline" className="border-sidebar-border bg-transparent text-ink-foreground hover:bg-sidebar-accent hover:text-ink-foreground">
+        <Button
+          asChild
+          variant="outline"
+          className="border-sidebar-border bg-transparent text-ink-foreground hover:bg-sidebar-accent hover:text-ink-foreground"
+        >
           <Link to={signedIn ? "/dashboard" : "/auth"}>{signedIn ? "Open TSOMS" : "Sign in"}</Link>
         </Button>
       </header>
       <main className="mx-auto max-w-6xl px-6 pb-20 pt-10 md:pt-20">
-        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-primary">Tiger Sports Club · Commercial office</p>
+        <p className="mb-5 text-xs font-semibold uppercase tracking-[0.25em] text-primary">
+          Tiger Sports Club · Commercial office
+        </p>
         <h1 className="max-w-4xl font-display text-5xl font-extrabold leading-[0.95] md:text-7xl">
           The whole club's money,
           <span className="text-primary"> on one ledger.</span>
         </h1>
         <p className="mt-6 max-w-xl text-lg text-ink-foreground/70">
-          TSOMS replaces the workbook: record a sale at the counter, collect a payment, and see the debtor ledger and
-          reports update straight away.
+          TSOMS replaces the workbook: record a sale at the counter, collect a payment, and see the
+          debtor ledger and reports update straight away.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Button asChild size="lg" className="h-12 px-6 text-base">

@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { MonthPicker, PageHeader, Panel } from "@/components/app/ui-kit";
 import { requireArea } from "@/lib/session";
 import { configQuery, monthSettingsQuery } from "@/lib/queries";
-import { useBalances, useDeptSummary, useExpenseSummary, usePaymentSummary } from "@/lib/report-hooks";
+import {
+  useBalances,
+  useDeptSummary,
+  useExpenseSummary,
+  usePaymentSummary,
+} from "@/lib/report-hooks";
 import { DEPARTMENTS } from "@/lib/departments";
 import { monthEnd, monthLabel, monthStart, mwk, pct, todayISO } from "@/lib/format";
 
@@ -16,10 +21,23 @@ export const Route = createFileRoute("/_authenticated/reports/monthly")({
   component: MonthlyPage,
 });
 
-function Row({ label, value, strong, sub }: { label: string; value: string; strong?: boolean; sub?: boolean }) {
+function Row({
+  label,
+  value,
+  strong,
+  sub,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  sub?: boolean;
+}) {
   return (
-    <div className={`flex justify-between gap-4 py-1.5 text-sm ${strong ? "border-t font-semibold" : ""} ${sub ? "pl-4 text-muted-foreground" : ""}`}>
-      <span>{label}</span><span className="figures">{value}</span>
+    <div
+      className={`flex justify-between gap-4 py-1.5 text-sm ${strong ? "border-t font-semibold" : ""} ${sub ? "pl-4 text-muted-foreground" : ""}`}
+    >
+      <span>{label}</span>
+      <span className="figures">{value}</span>
     </div>
   );
 }
@@ -33,18 +51,42 @@ function MonthlyPage() {
   const { data: balances = [] } = useBalances();
   const { data: config } = useQuery(configQuery);
   const { data: ms } = useQuery(monthSettingsQuery(month));
-  const T = (k: "total_sales" | "total_settled" | "debt_created" | "cash" | "airtel" | "bank" | "dr" | "complimentary") => sum.reduce((a, r) => a + Number(r[k]), 0);
+  const T = (
+    k:
+      | "total_sales"
+      | "total_settled"
+      | "debt_created"
+      | "cash"
+      | "airtel"
+      | "bank"
+      | "dr"
+      | "complimentary",
+  ) => sum.reduce((a, r) => a + Number(r[k]), 0);
   const collected = pays.reduce((a, r) => a + Number(r.amount), 0);
-  const ex = (t: string) => exp.filter((e) => e.entry_type === t).reduce((a, r) => a + Number(r.amount_out), 0);
-  const floatIn = exp.filter((e) => e.entry_type === "float_movement").reduce((a, r) => a + Number(r.amount_in), 0);
+  const ex = (t: string) =>
+    exp.filter((e) => e.entry_type === t).reduce((a, r) => a + Number(r.amount_out), 0);
+  const floatIn = exp
+    .filter((e) => e.entry_type === "float_movement")
+    .reduce((a, r) => a + Number(r.amount_in), 0);
   const outstanding = balances.reduce((a, b) => a + Number(b.outstanding), 0);
   const unidentified = balances.find((b) => b.match_key === "")?.outstanding ?? 0;
   const target = Number(ms?.monthly_sales_target ?? config?.default_sales_target ?? 0);
   const totalEx = ex("operational_expense") + ex("automatic_expenditure") + ex("float_movement");
   return (
     <div>
-      <PageHeader eyebrow="Reports" title="Commercial management report" subtitle={monthLabel(month)}
-        actions={<><MonthPicker value={month} onChange={setMonth} /><Button variant="outline" onClick={() => window.print()}><Printer /> Print</Button></>} />
+      <PageHeader
+        eyebrow="Reports"
+        title="Commercial management report"
+        subtitle={monthLabel(month)}
+        actions={
+          <>
+            <MonthPicker value={month} onChange={setMonth} />
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer /> Print
+            </Button>
+          </>
+        }
+      />
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel title="Key financial position">
           <Row label="Total sales" value={mwk(T("total_sales"))} />
@@ -57,7 +99,11 @@ function MonthlyPage() {
         </Panel>
         <Panel title="Sales by department">
           {DEPARTMENTS.map((d) => (
-            <Row key={d.slug} label={d.label} value={mwk(sum.find((s) => s.department === d.name)?.total_sales)} />
+            <Row
+              key={d.slug}
+              label={d.label}
+              value={mwk(sum.find((s) => s.department === d.name)?.total_sales)}
+            />
           ))}
           <Row label="Total" value={mwk(T("total_sales"))} strong />
         </Panel>
@@ -80,16 +126,23 @@ function MonthlyPage() {
           <Row label="Float top-ups received" value={mwk(floatIn)} sub />
         </Panel>
         <Panel title="Payments received by method">
-          {pays.length === 0 ? <p className="text-sm text-muted-foreground">No payments this month.</p> : pays.map((p) => (
-            <Row key={p.method} label={`${p.method} (${p.payments})`} value={mwk(p.amount)} />
-          ))}
+          {pays.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No payments this month.</p>
+          ) : (
+            pays.map((p) => (
+              <Row key={p.method} label={`${p.method} (${p.payments})`} value={mwk(p.amount)} />
+            ))
+          )}
           <Row label="Total" value={mwk(collected)} strong />
         </Panel>
         <Panel title="Net position">
           <Row label="Total sales" value={mwk(T("total_sales"))} />
           <Row label="Less total expenditure" value={mwk(-totalEx)} />
           <Row label="Net commercial result" value={mwk(T("total_sales") - totalEx)} strong />
-          <Row label="Cash basis (inflow − expenditure)" value={mwk(T("total_settled") + collected - totalEx)} />
+          <Row
+            label="Cash basis (inflow − expenditure)"
+            value={mwk(T("total_settled") + collected - totalEx)}
+          />
         </Panel>
       </div>
     </div>

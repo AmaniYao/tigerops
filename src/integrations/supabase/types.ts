@@ -1,729 +1,717 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
-  }
+    PostgrestVersion: "14.18";
+  };
   public: {
     Tables: {
       app_config: {
         Row: {
-          company_phone: string | null
-          default_expense_budget: number
-          default_sales_target: number
-          grace_days: number
-          high_priority_days: number
-          id: number
-          low_stock_threshold: number
-          opening_float: number
-          reminder_template: string
-        }
+          company_phone: string | null;
+          default_expense_budget: number;
+          default_sales_target: number;
+          grace_days: number;
+          high_priority_days: number;
+          id: number;
+          low_stock_threshold: number;
+          opening_float: number;
+          reminder_template: string;
+        };
         Insert: {
-          company_phone?: string | null
-          default_expense_budget?: number
-          default_sales_target?: number
-          grace_days?: number
-          high_priority_days?: number
-          id?: number
-          low_stock_threshold?: number
-          opening_float?: number
-          reminder_template?: string
-        }
+          company_phone?: string | null;
+          default_expense_budget?: number;
+          default_sales_target?: number;
+          grace_days?: number;
+          high_priority_days?: number;
+          id?: number;
+          low_stock_threshold?: number;
+          opening_float?: number;
+          reminder_template?: string;
+        };
         Update: {
-          company_phone?: string | null
-          default_expense_budget?: number
-          default_sales_target?: number
-          grace_days?: number
-          high_priority_days?: number
-          id?: number
-          low_stock_threshold?: number
-          opening_float?: number
-          reminder_template?: string
-        }
-        Relationships: []
-      }
+          company_phone?: string | null;
+          default_expense_budget?: number;
+          default_sales_target?: number;
+          grace_days?: number;
+          high_priority_days?: number;
+          id?: number;
+          low_stock_threshold?: number;
+          opening_float?: number;
+          reminder_template?: string;
+        };
+        Relationships: [];
+      };
       customers: {
         Row: {
-          created_at: string
-          created_by: string | null
-          customer_name: string
-          id: string
-          match_key: string | null
-          notes: string | null
-          phone: string | null
-        }
+          created_at: string;
+          created_by: string | null;
+          customer_name: string;
+          id: string;
+          match_key: string | null;
+          notes: string | null;
+          phone: string | null;
+        };
         Insert: {
-          created_at?: string
-          created_by?: string | null
-          customer_name: string
-          id?: string
-          match_key?: string | null
-          notes?: string | null
-          phone?: string | null
-        }
+          created_at?: string;
+          created_by?: string | null;
+          customer_name: string;
+          id?: string;
+          match_key?: string | null;
+          notes?: string | null;
+          phone?: string | null;
+        };
         Update: {
-          created_at?: string
-          created_by?: string | null
-          customer_name?: string
-          id?: string
-          match_key?: string | null
-          notes?: string | null
-          phone?: string | null
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          created_by?: string | null;
+          customer_name?: string;
+          id?: string;
+          match_key?: string | null;
+          notes?: string | null;
+          phone?: string | null;
+        };
+        Relationships: [];
+      };
       debt_followups: {
         Row: {
-          last_contacted: string | null
-          match_key: string
-          next_action: string | null
-          notes: string | null
-          updated_at: string
-          updated_by: string | null
-        }
+          last_contacted: string | null;
+          match_key: string;
+          next_action: string | null;
+          notes: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
         Insert: {
-          last_contacted?: string | null
-          match_key: string
-          next_action?: string | null
-          notes?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
+          last_contacted?: string | null;
+          match_key: string;
+          next_action?: string | null;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
         Update: {
-          last_contacted?: string | null
-          match_key?: string
-          next_action?: string | null
-          notes?: string | null
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
+          last_contacted?: string | null;
+          match_key?: string;
+          next_action?: string | null;
+          notes?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       expenses_and_stock: {
         Row: {
-          amount_in: number
-          amount_out: number
-          approved_by: string | null
-          category: string | null
-          created_at: string
-          created_by: string | null
-          customer_name_upper: string | null
-          department: string | null
-          entry_date: string
-          entry_type: string
-          id: string
-          item_or_desc: string
-          notes: string | null
-          payment_method: string | null
-          qty: number | null
-          recipient: string | null
-          recorded_by: string | null
-          sessions_total: number | null
-          sessions_used: number | null
-          unit_cost: number | null
-        }
+          amount_in: number;
+          amount_out: number;
+          approved_by: string | null;
+          category: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_name_upper: string | null;
+          department: string | null;
+          entry_date: string;
+          entry_type: string;
+          id: string;
+          item_or_desc: string;
+          notes: string | null;
+          payment_method: string | null;
+          qty: number | null;
+          recipient: string | null;
+          recorded_by: string | null;
+          sessions_total: number | null;
+          sessions_used: number | null;
+          unit_cost: number | null;
+        };
         Insert: {
-          amount_in?: number
-          amount_out?: number
-          approved_by?: string | null
-          category?: string | null
-          created_at?: string
-          created_by?: string | null
-          customer_name_upper?: string | null
-          department?: string | null
-          entry_date?: string
-          entry_type: string
-          id?: string
-          item_or_desc: string
-          notes?: string | null
-          payment_method?: string | null
-          qty?: number | null
-          recipient?: string | null
-          recorded_by?: string | null
-          sessions_total?: number | null
-          sessions_used?: number | null
-          unit_cost?: number | null
-        }
+          amount_in?: number;
+          amount_out?: number;
+          approved_by?: string | null;
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_name_upper?: string | null;
+          department?: string | null;
+          entry_date?: string;
+          entry_type: string;
+          id?: string;
+          item_or_desc: string;
+          notes?: string | null;
+          payment_method?: string | null;
+          qty?: number | null;
+          recipient?: string | null;
+          recorded_by?: string | null;
+          sessions_total?: number | null;
+          sessions_used?: number | null;
+          unit_cost?: number | null;
+        };
         Update: {
-          amount_in?: number
-          amount_out?: number
-          approved_by?: string | null
-          category?: string | null
-          created_at?: string
-          created_by?: string | null
-          customer_name_upper?: string | null
-          department?: string | null
-          entry_date?: string
-          entry_type?: string
-          id?: string
-          item_or_desc?: string
-          notes?: string | null
-          payment_method?: string | null
-          qty?: number | null
-          recipient?: string | null
-          recorded_by?: string | null
-          sessions_total?: number | null
-          sessions_used?: number | null
-          unit_cost?: number | null
-        }
-        Relationships: []
-      }
+          amount_in?: number;
+          amount_out?: number;
+          approved_by?: string | null;
+          category?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_name_upper?: string | null;
+          department?: string | null;
+          entry_date?: string;
+          entry_type?: string;
+          id?: string;
+          item_or_desc?: string;
+          notes?: string | null;
+          payment_method?: string | null;
+          qty?: number | null;
+          recipient?: string | null;
+          recorded_by?: string | null;
+          sessions_total?: number | null;
+          sessions_used?: number | null;
+          unit_cost?: number | null;
+        };
+        Relationships: [];
+      };
       payments_log: {
         Row: {
-          amount: number
-          created_at: string
-          created_by: string | null
-          customer_id: string | null
-          customer_name_upper: string
-          id: string
-          match_key: string | null
-          method: string
-          notes: string | null
-          payment_date: string
-        }
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          customer_name_upper: string;
+          id: string;
+          match_key: string | null;
+          method: string;
+          notes: string | null;
+          payment_date: string;
+        };
         Insert: {
-          amount: number
-          created_at?: string
-          created_by?: string | null
-          customer_id?: string | null
-          customer_name_upper: string
-          id?: string
-          match_key?: string | null
-          method?: string
-          notes?: string | null
-          payment_date?: string
-        }
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          customer_name_upper: string;
+          id?: string;
+          match_key?: string | null;
+          method?: string;
+          notes?: string | null;
+          payment_date?: string;
+        };
         Update: {
-          amount?: number
-          created_at?: string
-          created_by?: string | null
-          customer_id?: string | null
-          customer_name_upper?: string
-          id?: string
-          match_key?: string | null
-          method?: string
-          notes?: string | null
-          payment_date?: string
-        }
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          customer_name_upper?: string;
+          id?: string;
+          match_key?: string | null;
+          method?: string;
+          notes?: string | null;
+          payment_date?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "payments_log_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "customers"
-            referencedColumns: ["id"]
+            foreignKeyName: "payments_log_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       price_catalog: {
         Row: {
-          category: string | null
-          court_type: string | null
-          created_at: string
-          day_type: string | null
-          department: string
-          discount: number
-          effective_date: string
-          id: string
-          is_active: boolean
-          item_name: string
-          pricing_model: string | null
-          time_slot: string | null
-          unit_price: number
-        }
+          category: string | null;
+          court_type: string | null;
+          created_at: string;
+          day_type: string | null;
+          department: string;
+          discount: number;
+          effective_date: string;
+          id: string;
+          is_active: boolean;
+          item_name: string;
+          pricing_model: string | null;
+          time_slot: string | null;
+          unit_price: number;
+        };
         Insert: {
-          category?: string | null
-          court_type?: string | null
-          created_at?: string
-          day_type?: string | null
-          department: string
-          discount?: number
-          effective_date?: string
-          id?: string
-          is_active?: boolean
-          item_name: string
-          pricing_model?: string | null
-          time_slot?: string | null
-          unit_price?: number
-        }
+          category?: string | null;
+          court_type?: string | null;
+          created_at?: string;
+          day_type?: string | null;
+          department: string;
+          discount?: number;
+          effective_date?: string;
+          id?: string;
+          is_active?: boolean;
+          item_name: string;
+          pricing_model?: string | null;
+          time_slot?: string | null;
+          unit_price?: number;
+        };
         Update: {
-          category?: string | null
-          court_type?: string | null
-          created_at?: string
-          day_type?: string | null
-          department?: string
-          discount?: number
-          effective_date?: string
-          id?: string
-          is_active?: boolean
-          item_name?: string
-          pricing_model?: string | null
-          time_slot?: string | null
-          unit_price?: number
-        }
-        Relationships: []
-      }
+          category?: string | null;
+          court_type?: string | null;
+          created_at?: string;
+          day_type?: string | null;
+          department?: string;
+          discount?: number;
+          effective_date?: string;
+          id?: string;
+          is_active?: boolean;
+          item_name?: string;
+          pricing_model?: string | null;
+          time_slot?: string | null;
+          unit_price?: number;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
-          created_at: string
-          email: string | null
-          full_name: string | null
-          id: string
-          is_active: boolean
-        }
+          created_at: string;
+          email: string | null;
+          full_name: string | null;
+          id: string;
+          is_active: boolean;
+        };
         Insert: {
-          created_at?: string
-          email?: string | null
-          full_name?: string | null
-          id: string
-          is_active?: boolean
-        }
+          created_at?: string;
+          email?: string | null;
+          full_name?: string | null;
+          id: string;
+          is_active?: boolean;
+        };
         Update: {
-          created_at?: string
-          email?: string | null
-          full_name?: string | null
-          id?: string
-          is_active?: boolean
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          email?: string | null;
+          full_name?: string | null;
+          id?: string;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
       sales_transactions: {
         Row: {
-          balance_check: number | null
-          court_type: string | null
-          created_at: string
-          created_by: string | null
-          customer_id: string | null
-          customer_name_upper: string
-          day_type: string | null
-          department: string
-          discount: number
-          hours: number | null
-          id: string
-          invoice_no: string | null
-          is_complimentary: boolean | null
-          item_name: string
-          match_key: string | null
-          net_amount: number
-          notes: string | null
-          paid_airtel: number
-          paid_bank: number
-          paid_cash: number
-          paid_dr_credit: number
-          qty: number
-          time_slot: string | null
-          total_net: number
-          tx_date: string
-          unit_price: number
-        }
+          balance_check: number | null;
+          court_type: string | null;
+          created_at: string;
+          created_by: string | null;
+          customer_id: string | null;
+          customer_name_upper: string;
+          day_type: string | null;
+          department: string;
+          discount: number;
+          hours: number | null;
+          id: string;
+          invoice_no: string | null;
+          is_complimentary: boolean | null;
+          item_name: string;
+          match_key: string | null;
+          net_amount: number;
+          notes: string | null;
+          paid_airtel: number;
+          paid_bank: number;
+          paid_cash: number;
+          paid_dr_credit: number;
+          qty: number;
+          time_slot: string | null;
+          total_net: number;
+          tx_date: string;
+          unit_price: number;
+        };
         Insert: {
-          balance_check?: number | null
-          court_type?: string | null
-          created_at?: string
-          created_by?: string | null
-          customer_id?: string | null
-          customer_name_upper?: string
-          day_type?: string | null
-          department: string
-          discount?: number
-          hours?: number | null
-          id?: string
-          invoice_no?: string | null
-          is_complimentary?: boolean | null
-          item_name: string
-          match_key?: string | null
-          net_amount?: number
-          notes?: string | null
-          paid_airtel?: number
-          paid_bank?: number
-          paid_cash?: number
-          paid_dr_credit?: number
-          qty?: number
-          time_slot?: string | null
-          total_net?: number
-          tx_date?: string
-          unit_price?: number
-        }
+          balance_check?: number | null;
+          court_type?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          customer_name_upper?: string;
+          day_type?: string | null;
+          department: string;
+          discount?: number;
+          hours?: number | null;
+          id?: string;
+          invoice_no?: string | null;
+          is_complimentary?: boolean | null;
+          item_name: string;
+          match_key?: string | null;
+          net_amount?: number;
+          notes?: string | null;
+          paid_airtel?: number;
+          paid_bank?: number;
+          paid_cash?: number;
+          paid_dr_credit?: number;
+          qty?: number;
+          time_slot?: string | null;
+          total_net?: number;
+          tx_date?: string;
+          unit_price?: number;
+        };
         Update: {
-          balance_check?: number | null
-          court_type?: string | null
-          created_at?: string
-          created_by?: string | null
-          customer_id?: string | null
-          customer_name_upper?: string
-          day_type?: string | null
-          department?: string
-          discount?: number
-          hours?: number | null
-          id?: string
-          invoice_no?: string | null
-          is_complimentary?: boolean | null
-          item_name?: string
-          match_key?: string | null
-          net_amount?: number
-          notes?: string | null
-          paid_airtel?: number
-          paid_bank?: number
-          paid_cash?: number
-          paid_dr_credit?: number
-          qty?: number
-          time_slot?: string | null
-          total_net?: number
-          tx_date?: string
-          unit_price?: number
-        }
+          balance_check?: number | null;
+          court_type?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_id?: string | null;
+          customer_name_upper?: string;
+          day_type?: string | null;
+          department?: string;
+          discount?: number;
+          hours?: number | null;
+          id?: string;
+          invoice_no?: string | null;
+          is_complimentary?: boolean | null;
+          item_name?: string;
+          match_key?: string | null;
+          net_amount?: number;
+          notes?: string | null;
+          paid_airtel?: number;
+          paid_bank?: number;
+          paid_cash?: number;
+          paid_dr_credit?: number;
+          qty?: number;
+          time_slot?: string | null;
+          total_net?: number;
+          tx_date?: string;
+          unit_price?: number;
+        };
         Relationships: [
           {
-            foreignKeyName: "sales_transactions_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "customers"
-            referencedColumns: ["id"]
+            foreignKeyName: "sales_transactions_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       system_settings: {
         Row: {
-          cutoff_date: string | null
-          id: string
-          monthly_expense_budget: number
-          monthly_sales_target: number
-          reporting_month: string
-        }
+          cutoff_date: string | null;
+          id: string;
+          monthly_expense_budget: number;
+          monthly_sales_target: number;
+          reporting_month: string;
+        };
         Insert: {
-          cutoff_date?: string | null
-          id?: string
-          monthly_expense_budget?: number
-          monthly_sales_target?: number
-          reporting_month: string
-        }
+          cutoff_date?: string | null;
+          id?: string;
+          monthly_expense_budget?: number;
+          monthly_sales_target?: number;
+          reporting_month: string;
+        };
         Update: {
-          cutoff_date?: string | null
-          id?: string
-          monthly_expense_budget?: number
-          monthly_sales_target?: number
-          reporting_month?: string
-        }
-        Relationships: []
-      }
+          cutoff_date?: string | null;
+          id?: string;
+          monthly_expense_budget?: number;
+          monthly_sales_target?: number;
+          reporting_month?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Insert: {
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
       customer_balances: {
         Row: {
-          active_lines: number | null
-          age_0_7: number | null
-          age_31_60: number | null
-          age_61_plus: number | null
-          age_8_30: number | null
-          credit_balance: number | null
-          customer_name: string | null
-          days_overdue: number | null
-          last_debt_date: string | null
-          last_payment_date: string | null
-          match_key: string | null
-          oldest_active_date: string | null
-          outstanding: number | null
-          total_debt: number | null
-          total_paid: number | null
-          total_settled: number | null
-        }
-        Relationships: []
-      }
+          active_lines: number | null;
+          age_0_7: number | null;
+          age_31_60: number | null;
+          age_61_plus: number | null;
+          age_8_30: number | null;
+          credit_balance: number | null;
+          customer_name: string | null;
+          days_overdue: number | null;
+          last_debt_date: string | null;
+          last_payment_date: string | null;
+          match_key: string | null;
+          oldest_active_date: string | null;
+          outstanding: number | null;
+          total_debt: number | null;
+          total_paid: number | null;
+          total_settled: number | null;
+        };
+        Relationships: [];
+      };
       debt_lines: {
         Row: {
-          amount: number | null
-          customer_id: string | null
-          customer_name: string | null
-          days_old: number | null
-          department: string | null
-          id: string | null
-          invoice_no: string | null
-          item_name: string | null
-          match_key: string | null
-          outstanding: number | null
-          settled: number | null
-          tx_date: string | null
-        }
+          amount: number | null;
+          customer_id: string | null;
+          customer_name: string | null;
+          days_old: number | null;
+          department: string | null;
+          id: string | null;
+          invoice_no: string | null;
+          item_name: string | null;
+          match_key: string | null;
+          outstanding: number | null;
+          settled: number | null;
+          tx_date: string | null;
+        };
         Relationships: [
           {
-            foreignKeyName: "sales_transactions_customer_id_fkey"
-            columns: ["customer_id"]
-            isOneToOne: false
-            referencedRelation: "customers"
-            referencedColumns: ["id"]
+            foreignKeyName: "sales_transactions_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       stock_levels: {
         Row: {
-          department: string | null
-          opening_stock: number | null
-          product: string | null
-          remaining: number | null
-          sold: number | null
-          stock_in: number | null
-          stock_value: number | null
-          unit_price: number | null
-        }
-        Relationships: []
-      }
-    }
+          department: string | null;
+          opening_stock: number | null;
+          product: string | null;
+          remaining: number | null;
+          sold: number | null;
+          stock_in: number | null;
+          stock_value: number | null;
+          unit_price: number | null;
+        };
+        Relationships: [];
+      };
+    };
     Functions: {
       customer_revenue: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          customer_name: string
-          department: string
-          match_key: string
-          total_spend: number
-          tx_count: number
-          unpaid: number
-        }[]
-      }
+          customer_name: string;
+          department: string;
+          match_key: string;
+          total_spend: number;
+          tx_count: number;
+          unpaid: number;
+        }[];
+      };
       daily_sales: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          day: string
-          total_sales: number
-        }[]
-      }
+          day: string;
+          total_sales: number;
+        }[];
+      };
       dept_summary: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          airtel: number
-          bank: number
-          cash: number
-          complimentary: number
-          debt_created: number
-          department: string
-          dr: number
-          overpaid: number
-          total_sales: number
-          total_settled: number
-          tx_count: number
-          unsettled: number
-        }[]
-      }
+          airtel: number;
+          bank: number;
+          cash: number;
+          complimentary: number;
+          debt_created: number;
+          department: string;
+          dr: number;
+          overpaid: number;
+          total_sales: number;
+          total_settled: number;
+          tx_count: number;
+          unsettled: number;
+        }[];
+      };
       expense_summary: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          amount_in: number
-          amount_out: number
-          category: string
-          department: string
-          entries: number
-          entry_type: string
-        }[]
-      }
+          amount_in: number;
+          amount_out: number;
+          category: string;
+          department: string;
+          entries: number;
+          entry_type: string;
+        }[];
+      };
       has_any_role: {
         Args: {
-          _roles: Database["public"]["Enums"]["app_role"][]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+          _roles: Database["public"]["Enums"]["app_role"][];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
       item_sales: {
-        Args: { p_department: string; p_end: string; p_start: string }
+        Args: { p_department: string; p_end: string; p_start: string };
         Returns: {
-          item_name: string
-          qty: number
-          total_sales: number
-        }[]
-      }
+          item_name: string;
+          qty: number;
+          total_sales: number;
+        }[];
+      };
       monthly_sales: {
-        Args: never
+        Args: never;
         Returns: {
-          debt_created: number
-          department: string
-          month: string
-          total_sales: number
-          total_settled: number
-        }[]
-      }
-      name_key: { Args: { _name: string }; Returns: string }
+          debt_created: number;
+          department: string;
+          month: string;
+          total_sales: number;
+          total_settled: number;
+        }[];
+      };
+      name_key: { Args: { _name: string }; Returns: string };
       payment_summary: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          amount: number
-          method: string
-          payments: number
-          prior_period_amount: number
-        }[]
-      }
+          amount: number;
+          method: string;
+          payments: number;
+          prior_period_amount: number;
+        }[];
+      };
       reconciliation_checks: {
-        Args: { p_end: string; p_start: string }
+        Args: { p_end: string; p_start: string };
         Returns: {
-          comp_unpaid_amount: number
-          comp_unpaid_count: number
-          department: string
-          overpaid_amount: number
-          overpaid_count: number
-          price_mismatch_amount: number
-          price_mismatch_count: number
-          tx_count: number
-          unnamed_debt_amount: number
-          unnamed_debt_count: number
-        }[]
-      }
-    }
+          comp_unpaid_amount: number;
+          comp_unpaid_count: number;
+          department: string;
+          overpaid_amount: number;
+          overpaid_count: number;
+          price_mismatch_amount: number;
+          price_mismatch_count: number;
+          tx_count: number;
+          unnamed_debt_amount: number;
+          unnamed_debt_count: number;
+        }[];
+      };
+    };
     Enums: {
-      app_role: "admin" | "finance" | "staff"
-    }
+      app_role: "admin" | "finance" | "staff";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -731,4 +719,4 @@ export const Constants = {
       app_role: ["admin", "finance", "staff"],
     },
   },
-} as const
+} as const;

@@ -6,7 +6,14 @@ import { nameKey, upperName } from "@/lib/format";
 
 describe("role permissions", () => {
   it("staff cannot open payments, debtor ledger, reminders, reports, dashboard or prices", () => {
-    for (const a of ["payments", "debtors", "reminders", "reports", "dashboard", "prices"] as const) {
+    for (const a of [
+      "payments",
+      "debtors",
+      "reminders",
+      "reports",
+      "dashboard",
+      "prices",
+    ] as const) {
       expect(canAccess(["staff"], a)).toBe(false);
     }
   });
@@ -31,18 +38,75 @@ describe("role permissions", () => {
 
 describe("pricing", () => {
   const catalog: PriceRow[] = [
-    { department: "PADEL", item_name: "COVERED", unit_price: 70000, discount: 0, day_type: "Weekend", time_slot: "DAY", effective_date: "2026-08-01", is_active: true },
-    { department: "PADEL", item_name: "COVERED", unit_price: 80000, discount: 0, day_type: "Weekend", time_slot: "EVENING", effective_date: "2026-08-01", is_active: true },
-    { department: "PADEL", item_name: "COVERED", unit_price: 50000, discount: 0, day_type: "Weekday", time_slot: "DAY", effective_date: "2026-08-01", is_active: true },
-    { department: "FOOD", item_name: "Chips", unit_price: 5000, discount: 0, day_type: null, time_slot: null, effective_date: "2026-08-01", is_active: true },
-    { department: "FOOD", item_name: "Chips", unit_price: 6000, discount: 0, day_type: null, time_slot: null, effective_date: "2026-10-01", is_active: true },
+    {
+      department: "PADEL",
+      item_name: "COVERED",
+      unit_price: 70000,
+      discount: 0,
+      day_type: "Weekend",
+      time_slot: "DAY",
+      effective_date: "2026-08-01",
+      is_active: true,
+    },
+    {
+      department: "PADEL",
+      item_name: "COVERED",
+      unit_price: 80000,
+      discount: 0,
+      day_type: "Weekend",
+      time_slot: "EVENING",
+      effective_date: "2026-08-01",
+      is_active: true,
+    },
+    {
+      department: "PADEL",
+      item_name: "COVERED",
+      unit_price: 50000,
+      discount: 0,
+      day_type: "Weekday",
+      time_slot: "DAY",
+      effective_date: "2026-08-01",
+      is_active: true,
+    },
+    {
+      department: "FOOD",
+      item_name: "Chips",
+      unit_price: 5000,
+      discount: 0,
+      day_type: null,
+      time_slot: null,
+      effective_date: "2026-08-01",
+      is_active: true,
+    },
+    {
+      department: "FOOD",
+      item_name: "Chips",
+      unit_price: 6000,
+      discount: 0,
+      day_type: null,
+      time_slot: null,
+      effective_date: "2026-10-01",
+      is_active: true,
+    },
   ];
   it("padel covered court on a weekend day is 70,000 per hour", () => {
-    expect(findPrice(catalog, { department: "PADEL", item: "covered", dayType: "Weekend", timeSlot: "DAY", date: "2026-08-05" })?.unit_price).toBe(70000);
+    expect(
+      findPrice(catalog, {
+        department: "PADEL",
+        item: "covered",
+        dayType: "Weekend",
+        timeSlot: "DAY",
+        date: "2026-08-05",
+      })?.unit_price,
+    ).toBe(70000);
   });
   it("uses the price effective on the sale date", () => {
-    expect(findPrice(catalog, { department: "FOOD", item: "CHIPS", date: "2026-09-15" })?.unit_price).toBe(5000);
-    expect(findPrice(catalog, { department: "FOOD", item: "CHIPS", date: "2026-10-02" })?.unit_price).toBe(6000);
+    expect(
+      findPrice(catalog, { department: "FOOD", item: "CHIPS", date: "2026-09-15" })?.unit_price,
+    ).toBe(5000);
+    expect(
+      findPrice(catalog, { department: "FOOD", item: "CHIPS", date: "2026-10-02" })?.unit_price,
+    ).toBe(6000);
   });
   it("1.5 hours at 70,000 = 105,000; discount comes off", () => {
     expect(lineTotal(1.5, 70000)).toBe(105000);

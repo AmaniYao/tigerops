@@ -18,7 +18,13 @@ const norm = (s: string | null | undefined) => (s ?? "").trim().toUpperCase();
  */
 export function findPrice(
   catalog: PriceRow[],
-  q: { department: string; item: string; dayType?: string | null; timeSlot?: string | null; date: string },
+  q: {
+    department: string;
+    item: string;
+    dayType?: string | null;
+    timeSlot?: string | null;
+    date: string;
+  },
 ): PriceRow | undefined {
   const sameItem = catalog.filter(
     (p) => p.is_active && p.department === q.department && norm(p.item_name) === norm(q.item),
@@ -27,7 +33,8 @@ export function findPrice(
   const full = sameItem.filter(
     (p) => norm(p.day_type) === norm(q.dayType) && norm(p.time_slot) === norm(q.timeSlot),
   );
-  const pool = q.dayType && q.timeSlot && full.length > 0 ? full : full.length > 0 ? full : sameItem;
+  const pool =
+    q.dayType && q.timeSlot && full.length > 0 ? full : full.length > 0 ? full : sameItem;
   const onOrBefore = pool
     .filter((p) => p.effective_date <= q.date)
     .sort((a, b) => b.effective_date.localeCompare(a.effective_date));
@@ -42,10 +49,16 @@ export function lineTotal(qty: number, unitPrice: number, discount = 0): number 
 }
 
 /** Unpaid part of a sale: total minus Cash, Airtel, Bank and Dr. Negative = overpaid. */
-export function unpaidBalance(total: number, paid: { cash?: number; airtel?: number; bank?: number; dr?: number }): number {
+export function unpaidBalance(
+  total: number,
+  paid: { cash?: number; airtel?: number; bank?: number; dr?: number },
+): number {
   return (
     (Number(total) || 0) -
-    ((Number(paid.cash) || 0) + (Number(paid.airtel) || 0) + (Number(paid.bank) || 0) + (Number(paid.dr) || 0))
+    ((Number(paid.cash) || 0) +
+      (Number(paid.airtel) || 0) +
+      (Number(paid.bank) || 0) +
+      (Number(paid.dr) || 0))
   );
 }
 

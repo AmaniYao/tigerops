@@ -13,7 +13,23 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdvancesRouteImport } from './routes/_authenticated/advances'
+import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDebtorsRouteImport } from './routes/_authenticated/debtors'
+import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
+import { Route as AuthenticatedFloatRouteImport } from './routes/_authenticated/float'
+import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
+import { Route as AuthenticatedPaymentsRouteImport } from './routes/_authenticated/payments'
+import { Route as AuthenticatedPricesRouteImport } from './routes/_authenticated/prices'
+import { Route as AuthenticatedRemindersRouteImport } from './routes/_authenticated/reminders'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedStockRouteImport } from './routes/_authenticated/stock'
+import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
+import { Route as AuthenticatedReportsCustomersRouteImport } from './routes/_authenticated/reports.customers'
+import { Route as AuthenticatedReportsExecutiveRouteImport } from './routes/_authenticated/reports.executive'
+import { Route as AuthenticatedReportsMonthlyRouteImport } from './routes/_authenticated/reports.monthly'
+import { Route as AuthenticatedReportsSummaryRouteImport } from './routes/_authenticated/reports.summary'
 import { Route as AuthenticatedSalesDeptRouteImport } from './routes/_authenticated/sales.$dept'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,11 +51,95 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdvancesRoute = AuthenticatedAdvancesRouteImport.update({
+  id: '/advances',
+  path: '/advances',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCustomersRoute = AuthenticatedCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDebtorsRoute = AuthenticatedDebtorsRouteImport.update({
+  id: '/debtors',
+  path: '/debtors',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedExpensesRoute = AuthenticatedExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedFloatRoute = AuthenticatedFloatRouteImport.update({
+  id: '/float',
+  path: '/float',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPaymentsRoute = AuthenticatedPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPricesRoute = AuthenticatedPricesRouteImport.update({
+  id: '/prices',
+  path: '/prices',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRemindersRoute = AuthenticatedRemindersRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStockRoute = AuthenticatedStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsCustomersRoute =
+  AuthenticatedReportsCustomersRouteImport.update({
+    id: '/reports/customers',
+    path: '/reports/customers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReportsExecutiveRoute =
+  AuthenticatedReportsExecutiveRouteImport.update({
+    id: '/reports/executive',
+    path: '/reports/executive',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReportsMonthlyRoute =
+  AuthenticatedReportsMonthlyRouteImport.update({
+    id: '/reports/monthly',
+    path: '/reports/monthly',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedReportsSummaryRoute =
+  AuthenticatedReportsSummaryRouteImport.update({
+    id: '/reports/summary',
+    path: '/reports/summary',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSalesDeptRoute = AuthenticatedSalesDeptRouteImport.update({
   id: '/sales/$dept',
   path: '/sales/$dept',
@@ -50,14 +150,46 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/advances': typeof AuthenticatedAdvancesRoute
+  '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/debtors': typeof AuthenticatedDebtorsRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
+  '/float': typeof AuthenticatedFloatRoute
+  '/import': typeof AuthenticatedImportRoute
+  '/payments': typeof AuthenticatedPaymentsRoute
+  '/prices': typeof AuthenticatedPricesRoute
+  '/reminders': typeof AuthenticatedRemindersRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/stock': typeof AuthenticatedStockRoute
+  '/users': typeof AuthenticatedUsersRoute
+  '/reports/customers': typeof AuthenticatedReportsCustomersRoute
+  '/reports/executive': typeof AuthenticatedReportsExecutiveRoute
+  '/reports/monthly': typeof AuthenticatedReportsMonthlyRoute
+  '/reports/summary': typeof AuthenticatedReportsSummaryRoute
   '/sales/$dept': typeof AuthenticatedSalesDeptRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/advances': typeof AuthenticatedAdvancesRoute
+  '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/debtors': typeof AuthenticatedDebtorsRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
+  '/float': typeof AuthenticatedFloatRoute
+  '/import': typeof AuthenticatedImportRoute
+  '/payments': typeof AuthenticatedPaymentsRoute
+  '/prices': typeof AuthenticatedPricesRoute
+  '/reminders': typeof AuthenticatedRemindersRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/stock': typeof AuthenticatedStockRoute
+  '/users': typeof AuthenticatedUsersRoute
+  '/reports/customers': typeof AuthenticatedReportsCustomersRoute
+  '/reports/executive': typeof AuthenticatedReportsExecutiveRoute
+  '/reports/monthly': typeof AuthenticatedReportsMonthlyRoute
+  '/reports/summary': typeof AuthenticatedReportsSummaryRoute
   '/sales/$dept': typeof AuthenticatedSalesDeptRoute
 }
 export interface FileRoutesById {
@@ -66,21 +198,95 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/advances': typeof AuthenticatedAdvancesRoute
+  '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/debtors': typeof AuthenticatedDebtorsRoute
+  '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
+  '/_authenticated/float': typeof AuthenticatedFloatRoute
+  '/_authenticated/import': typeof AuthenticatedImportRoute
+  '/_authenticated/payments': typeof AuthenticatedPaymentsRoute
+  '/_authenticated/prices': typeof AuthenticatedPricesRoute
+  '/_authenticated/reminders': typeof AuthenticatedRemindersRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/stock': typeof AuthenticatedStockRoute
+  '/_authenticated/users': typeof AuthenticatedUsersRoute
+  '/_authenticated/reports/customers': typeof AuthenticatedReportsCustomersRoute
+  '/_authenticated/reports/executive': typeof AuthenticatedReportsExecutiveRoute
+  '/_authenticated/reports/monthly': typeof AuthenticatedReportsMonthlyRoute
+  '/_authenticated/reports/summary': typeof AuthenticatedReportsSummaryRoute
   '/_authenticated/sales/$dept': typeof AuthenticatedSalesDeptRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/reset-password' | '/dashboard' | '/sales/$dept'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/advances'
+    | '/customers'
+    | '/dashboard'
+    | '/debtors'
+    | '/expenses'
+    | '/float'
+    | '/import'
+    | '/payments'
+    | '/prices'
+    | '/reminders'
+    | '/settings'
+    | '/stock'
+    | '/users'
+    | '/reports/customers'
+    | '/reports/executive'
+    | '/reports/monthly'
+    | '/reports/summary'
+    | '/sales/$dept'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/reset-password' | '/dashboard' | '/sales/$dept'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/advances'
+    | '/customers'
+    | '/dashboard'
+    | '/debtors'
+    | '/expenses'
+    | '/float'
+    | '/import'
+    | '/payments'
+    | '/prices'
+    | '/reminders'
+    | '/settings'
+    | '/stock'
+    | '/users'
+    | '/reports/customers'
+    | '/reports/executive'
+    | '/reports/monthly'
+    | '/reports/summary'
+    | '/sales/$dept'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/advances'
+    | '/_authenticated/customers'
     | '/_authenticated/dashboard'
+    | '/_authenticated/debtors'
+    | '/_authenticated/expenses'
+    | '/_authenticated/float'
+    | '/_authenticated/import'
+    | '/_authenticated/payments'
+    | '/_authenticated/prices'
+    | '/_authenticated/reminders'
+    | '/_authenticated/settings'
+    | '/_authenticated/stock'
+    | '/_authenticated/users'
+    | '/_authenticated/reports/customers'
+    | '/_authenticated/reports/executive'
+    | '/_authenticated/reports/monthly'
+    | '/_authenticated/reports/summary'
     | '/_authenticated/sales/$dept'
   fileRoutesById: FileRoutesById
 }
@@ -121,11 +327,123 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/advances': {
+      id: '/_authenticated/advances'
+      path: '/advances'
+      fullPath: '/advances'
+      preLoaderRoute: typeof AuthenticatedAdvancesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/customers': {
+      id: '/_authenticated/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AuthenticatedCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/debtors': {
+      id: '/_authenticated/debtors'
+      path: '/debtors'
+      fullPath: '/debtors'
+      preLoaderRoute: typeof AuthenticatedDebtorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/expenses': {
+      id: '/_authenticated/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AuthenticatedExpensesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/float': {
+      id: '/_authenticated/float'
+      path: '/float'
+      fullPath: '/float'
+      preLoaderRoute: typeof AuthenticatedFloatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/import': {
+      id: '/_authenticated/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AuthenticatedImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/payments': {
+      id: '/_authenticated/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AuthenticatedPaymentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/prices': {
+      id: '/_authenticated/prices'
+      path: '/prices'
+      fullPath: '/prices'
+      preLoaderRoute: typeof AuthenticatedPricesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reminders': {
+      id: '/_authenticated/reminders'
+      path: '/reminders'
+      fullPath: '/reminders'
+      preLoaderRoute: typeof AuthenticatedRemindersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/stock': {
+      id: '/_authenticated/stock'
+      path: '/stock'
+      fullPath: '/stock'
+      preLoaderRoute: typeof AuthenticatedStockRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/users': {
+      id: '/_authenticated/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthenticatedUsersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/customers': {
+      id: '/_authenticated/reports/customers'
+      path: '/reports/customers'
+      fullPath: '/reports/customers'
+      preLoaderRoute: typeof AuthenticatedReportsCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/executive': {
+      id: '/_authenticated/reports/executive'
+      path: '/reports/executive'
+      fullPath: '/reports/executive'
+      preLoaderRoute: typeof AuthenticatedReportsExecutiveRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/monthly': {
+      id: '/_authenticated/reports/monthly'
+      path: '/reports/monthly'
+      fullPath: '/reports/monthly'
+      preLoaderRoute: typeof AuthenticatedReportsMonthlyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports/summary': {
+      id: '/_authenticated/reports/summary'
+      path: '/reports/summary'
+      fullPath: '/reports/summary'
+      preLoaderRoute: typeof AuthenticatedReportsSummaryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/sales/$dept': {
@@ -139,12 +457,44 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdvancesRoute: typeof AuthenticatedAdvancesRoute
+  AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDebtorsRoute: typeof AuthenticatedDebtorsRoute
+  AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
+  AuthenticatedFloatRoute: typeof AuthenticatedFloatRoute
+  AuthenticatedImportRoute: typeof AuthenticatedImportRoute
+  AuthenticatedPaymentsRoute: typeof AuthenticatedPaymentsRoute
+  AuthenticatedPricesRoute: typeof AuthenticatedPricesRoute
+  AuthenticatedRemindersRoute: typeof AuthenticatedRemindersRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedStockRoute: typeof AuthenticatedStockRoute
+  AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
+  AuthenticatedReportsCustomersRoute: typeof AuthenticatedReportsCustomersRoute
+  AuthenticatedReportsExecutiveRoute: typeof AuthenticatedReportsExecutiveRoute
+  AuthenticatedReportsMonthlyRoute: typeof AuthenticatedReportsMonthlyRoute
+  AuthenticatedReportsSummaryRoute: typeof AuthenticatedReportsSummaryRoute
   AuthenticatedSalesDeptRoute: typeof AuthenticatedSalesDeptRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdvancesRoute: AuthenticatedAdvancesRoute,
+  AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDebtorsRoute: AuthenticatedDebtorsRoute,
+  AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
+  AuthenticatedFloatRoute: AuthenticatedFloatRoute,
+  AuthenticatedImportRoute: AuthenticatedImportRoute,
+  AuthenticatedPaymentsRoute: AuthenticatedPaymentsRoute,
+  AuthenticatedPricesRoute: AuthenticatedPricesRoute,
+  AuthenticatedRemindersRoute: AuthenticatedRemindersRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedStockRoute: AuthenticatedStockRoute,
+  AuthenticatedUsersRoute: AuthenticatedUsersRoute,
+  AuthenticatedReportsCustomersRoute: AuthenticatedReportsCustomersRoute,
+  AuthenticatedReportsExecutiveRoute: AuthenticatedReportsExecutiveRoute,
+  AuthenticatedReportsMonthlyRoute: AuthenticatedReportsMonthlyRoute,
+  AuthenticatedReportsSummaryRoute: AuthenticatedReportsSummaryRoute,
   AuthenticatedSalesDeptRoute: AuthenticatedSalesDeptRoute,
 }
 

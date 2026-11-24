@@ -48,10 +48,13 @@ export const isAdmin = (roles: AppRole[]) => roles.includes("admin");
 /** Only admins delete sales, payments or expense records. */
 export const canDeleteRecords = (roles: AppRole[]) => isAdmin(roles);
 /** Staff and admins record sales; finance reviews them. */
-export const canEnterSales = (roles: AppRole[]) => roles.includes("admin") || roles.includes("staff");
+export const canEnterSales = (roles: AppRole[]) =>
+  roles.includes("admin") || roles.includes("staff");
 export const canEditPrices = (roles: AppRole[]) => isAdmin(roles);
-export const canRecordPayments = (roles: AppRole[]) => roles.includes("admin") || roles.includes("finance");
-export const canEditCustomers = (roles: AppRole[]) => roles.includes("admin") || roles.includes("finance");
+export const canRecordPayments = (roles: AppRole[]) =>
+  roles.includes("admin") || roles.includes("finance");
+export const canEditCustomers = (roles: AppRole[]) =>
+  roles.includes("admin") || roles.includes("finance");
 
 export function homePath(roles: AppRole[]): "/dashboard" | "/sales/$dept" {
   return canAccess(roles, "dashboard") ? "/dashboard" : "/sales/$dept";

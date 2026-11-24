@@ -2,9 +2,32 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
-  BarChart3, Boxes, CalendarClock, Coffee, FileSpreadsheet, GlassWater, HandCoins, LayoutDashboard, LogOut,
-  Menu, Receipt, Settings, Tags, Upload, Users, UserSquare2, Utensils, Waves, Wallet, Dumbbell, Trophy,
-  BookOpen, PiggyBank, ClipboardCheck, PieChart, LineChart,
+  BarChart3,
+  Boxes,
+  CalendarClock,
+  Coffee,
+  FileSpreadsheet,
+  GlassWater,
+  HandCoins,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Receipt,
+  Settings,
+  Tags,
+  Upload,
+  Users,
+  UserSquare2,
+  Utensils,
+  Waves,
+  Wallet,
+  Dumbbell,
+  Trophy,
+  BookOpen,
+  PiggyBank,
+  ClipboardCheck,
+  PieChart,
+  LineChart,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -14,19 +37,64 @@ import { canAccess, ROLE_LABEL, type AppRole, type Area } from "@/lib/roles";
 import type { Me } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
-type NavItem = { label: string; to: string; params?: Record<string, string>; icon: typeof LayoutDashboard; area: Area };
+type NavItem = {
+  label: string;
+  to: string;
+  params?: Record<string, string>;
+  icon: typeof LayoutDashboard;
+  area: Area;
+};
 
 const NAV: { title: string; items: NavItem[] }[] = [
-  { title: "Overview", items: [{ label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, area: "dashboard" }] },
+  {
+    title: "Overview",
+    items: [{ label: "Dashboard", to: "/dashboard", icon: LayoutDashboard, area: "dashboard" }],
+  },
   {
     title: "Department sales",
     items: [
-      { label: "Food", to: "/sales/$dept", params: { dept: "food" }, icon: Utensils, area: "sales" },
-      { label: "Beverages", to: "/sales/$dept", params: { dept: "beverages" }, icon: GlassWater, area: "sales" },
-      { label: "Coffee & Ice Cream", to: "/sales/$dept", params: { dept: "coffee" }, icon: Coffee, area: "sales" },
-      { label: "Pool, Pillow & Swim", to: "/sales/$dept", params: { dept: "pool" }, icon: Waves, area: "sales" },
-      { label: "Padel", to: "/sales/$dept", params: { dept: "padel" }, icon: Trophy, area: "sales" },
-      { label: "Multipurpose", to: "/sales/$dept", params: { dept: "multipurpose" }, icon: Dumbbell, area: "sales" },
+      {
+        label: "Food",
+        to: "/sales/$dept",
+        params: { dept: "food" },
+        icon: Utensils,
+        area: "sales",
+      },
+      {
+        label: "Beverages",
+        to: "/sales/$dept",
+        params: { dept: "beverages" },
+        icon: GlassWater,
+        area: "sales",
+      },
+      {
+        label: "Coffee & Ice Cream",
+        to: "/sales/$dept",
+        params: { dept: "coffee" },
+        icon: Coffee,
+        area: "sales",
+      },
+      {
+        label: "Pool, Pillow & Swim",
+        to: "/sales/$dept",
+        params: { dept: "pool" },
+        icon: Waves,
+        area: "sales",
+      },
+      {
+        label: "Padel",
+        to: "/sales/$dept",
+        params: { dept: "padel" },
+        icon: Trophy,
+        area: "sales",
+      },
+      {
+        label: "Multipurpose",
+        to: "/sales/$dept",
+        params: { dept: "multipurpose" },
+        icon: Dumbbell,
+        area: "sales",
+      },
     ],
   },
   {
@@ -78,7 +146,13 @@ function useSignOut() {
   };
 }
 
-function SideNav({ roles, onNavigate }: { roles: AppRole[]; onNavigate?: () => void }) {
+function SideNav({
+  roles,
+  onNavigate,
+}: {
+  roles: AppRole[];
+  onNavigate?: (() => void) | undefined;
+}) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
@@ -92,7 +166,9 @@ function SideNav({ roles, onNavigate }: { roles: AppRole[]; onNavigate?: () => v
             </div>
             <ul className="space-y-0.5">
               {items.map((item) => {
-                const href = item.params ? item.to.replace("$dept", item.params["dept"] ?? "") : item.to;
+                const href = item.params
+                  ? item.to.replace("$dept", item.params["dept"] ?? "")
+                  : item.to;
                 const active = path === href;
                 return (
                   <li key={href}>
@@ -130,10 +206,20 @@ function UserBox({ me, roles }: { me: Me; roles: AppRole[] }) {
           {(me.fullName || me.email).slice(0, 2).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-medium text-sidebar-accent-foreground">{me.fullName}</div>
-          <div className="truncate text-[11px] text-sidebar-foreground/60">{roles.map((r) => ROLE_LABEL[r]).join(" · ")}</div>
+          <div className="truncate text-sm font-medium text-sidebar-accent-foreground">
+            {me.fullName}
+          </div>
+          <div className="truncate text-[11px] text-sidebar-foreground/60">
+            {roles.map((r) => ROLE_LABEL[r]).join(" · ")}
+          </div>
         </div>
-        <Button size="icon" variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={signOut} aria-label="Sign out">
+        <Button
+          size="icon"
+          variant="ghost"
+          className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          onClick={signOut}
+          aria-label="Sign out"
+        >
           <LogOut />
         </Button>
       </div>
@@ -141,7 +227,15 @@ function UserBox({ me, roles }: { me: Me; roles: AppRole[] }) {
   );
 }
 
-export function AppShell({ me, roles, children }: { me: Me; roles: AppRole[]; children: ReactNode }) {
+export function AppShell({
+  me,
+  roles,
+  children,
+}: {
+  me: Me;
+  roles: AppRole[];
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const sidebar = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -186,12 +280,14 @@ export function PendingAccess({ me }: { me: Me }) {
           <h1 className="font-display text-2xl font-bold">Waiting for access</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             You're signed in as <span className="font-medium text-foreground">{me.email}</span>
-            {me.isActive ? "" : " (account paused)"}. Ask an admin to give you the Staff, Finance or Admin role, then refresh
-            this page.
+            {me.isActive ? "" : " (account paused)"}. Ask an admin to give you the Staff, Finance or
+            Admin role, then refresh this page.
           </p>
           <div className="mt-6 flex gap-2">
             <Button onClick={() => window.location.reload()}>Refresh</Button>
-            <Button variant="outline" onClick={signOut}>Sign out</Button>
+            <Button variant="outline" onClick={signOut}>
+              Sign out
+            </Button>
           </div>
         </div>
       </div>

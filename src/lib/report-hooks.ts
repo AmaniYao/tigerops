@@ -8,7 +8,11 @@ export function useBalances(enabled = true) {
     enabled,
     queryFn: () =>
       fetchAll((from, to) =>
-        supabase.from("customer_balances").select("*").order("outstanding", { ascending: false }).range(from, to),
+        supabase
+          .from("customer_balances")
+          .select("*")
+          .order("outstanding", { ascending: false })
+          .range(from, to),
       ),
   });
 }
@@ -63,10 +67,27 @@ export function useDebtLines(matchKey: string | null) {
     enabled: matchKey !== null,
     queryFn: () =>
       fetchAll((from, to) =>
-        supabase.from("debt_lines").select("*").eq("match_key", matchKey ?? "").order("tx_date").range(from, to),
+        supabase
+          .from("debt_lines")
+          .select("*")
+          .eq("match_key", matchKey ?? "")
+          .order("tx_date")
+          .range(from, to),
       ),
   });
 }
 
-export const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"];
-export const tooltipStyle = { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 };
+export const CHART_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+];
+export const tooltipStyle = {
+  background: "var(--card)",
+  border: "1px solid var(--border)",
+  borderRadius: 8,
+  fontSize: 12,
+};

@@ -47,7 +47,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          This page didn't load
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
@@ -82,7 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Sales, debts, payments and expenses for Tiger Sports." },
       { name: "author", content: "Tiger Sports" },
       { property: "og:title", content: "TSOMS — Tiger Sports Commercial Management" },
-      { property: "og:description", content: "Sales, debts, payments and expenses for Tiger Sports." },
+      {
+        property: "og:description",
+        content: "Sales, debts, payments and expenses for Tiger Sports.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

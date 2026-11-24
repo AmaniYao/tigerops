@@ -1,6 +1,9 @@
 /** Reads every row of a query in pages of 1000 (the backend returns at most 1000 at a time). */
 export async function fetchAll<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
   max = 50000,
 ): Promise<T[]> {
   const out: T[] = [];

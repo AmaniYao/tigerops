@@ -15,7 +15,10 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign in — TSOMS" },
       { name: "description", content: "Sign in to the Tiger Sports commercial management system." },
       { property: "og:title", content: "Sign in — TSOMS" },
-      { property: "og:description", content: "Sign in to the Tiger Sports commercial management system." },
+      {
+        property: "og:description",
+        content: "Sign in to the Tiger Sports commercial management system.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -50,12 +53,18 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     goHome();
   }
   async function signUp(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { toast.error("Use at least 8 characters for the password"); return; }
+    if (password.length < 8) {
+      toast.error("Use at least 8 characters for the password");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.signUp({
       email,
@@ -63,7 +72,10 @@ function AuthPage() {
       options: { emailRedirectTo: window.location.origin + "/auth", data: { full_name: fullName } },
     });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setSent(`We sent a confirmation link to ${email}. Open it to finish creating your account.`);
   }
   async function forgot(e: FormEvent) {
@@ -73,7 +85,10 @@ function AuthPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     setSent(`If ${email} has an account, a reset link is on its way.`);
   }
 
@@ -100,7 +115,14 @@ function AuthPage() {
             <div className="rounded-lg border bg-card p-6 shadow-card">
               <h1 className="font-display text-2xl font-bold">Check your email</h1>
               <p className="mt-2 text-sm text-muted-foreground">{sent}</p>
-              <Button variant="outline" className="mt-6 w-full" onClick={() => { setSent(null); setMode("signin"); }}>
+              <Button
+                variant="outline"
+                className="mt-6 w-full"
+                onClick={() => {
+                  setSent(null);
+                  setMode("signin");
+                }}
+              >
                 Back to sign in
               </Button>
             </div>
@@ -109,20 +131,36 @@ function AuthPage() {
               <h1 className="font-display text-2xl font-bold">Reset your password</h1>
               <div className="space-y-1.5">
                 <Label htmlFor="femail">Email</Label>
-                <Input id="femail" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Input
+                  id="femail"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
-              <Button className="w-full" disabled={busy}>Send reset link</Button>
-              <Button type="button" variant="link" className="w-full" onClick={() => setMode("signin")}>
+              <Button className="w-full" disabled={busy}>
+                Send reset link
+              </Button>
+              <Button
+                type="button"
+                variant="link"
+                className="w-full"
+                onClick={() => setMode("signin")}
+              >
                 Back to sign in
               </Button>
             </form>
           ) : (
             <>
               <h1 className="font-display text-3xl font-extrabold">Welcome to TSOMS</h1>
-              <p className="mb-6 mt-1 text-sm text-muted-foreground">Sign in with your work account.</p>
+              <p className="mb-6 mt-1 text-sm text-muted-foreground">
+                Sign in with your work account.
+              </p>
               <SocialButtons onDone={goHome} />
               <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-widest text-muted-foreground">
-                <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+                <div className="h-px flex-1 bg-border" /> or{" "}
+                <div className="h-px flex-1 bg-border" />
               </div>
               <Tabs value={mode} onValueChange={(v) => setMode(v as "signin" | "signup")}>
                 <TabsList className="grid w-full grid-cols-2">
@@ -133,35 +171,76 @@ function AuthPage() {
                   <form onSubmit={signIn} className="mt-4 space-y-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="email">Email</Label>
-                      <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                      <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
                         <Label htmlFor="password">Password</Label>
-                        <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setMode("forgot")}>
+                        <button
+                          type="button"
+                          className="text-xs text-muted-foreground hover:text-foreground"
+                          onClick={() => setMode("forgot")}
+                        >
                           Forgot password?
                         </button>
                       </div>
-                      <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                      <Input
+                        id="password"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
                     </div>
-                    <Button className="w-full" disabled={busy}>Sign in</Button>
+                    <Button className="w-full" disabled={busy}>
+                      Sign in
+                    </Button>
                   </form>
                 </TabsContent>
                 <TabsContent value="signup">
                   <form onSubmit={signUp} className="mt-4 space-y-4">
                     <div className="space-y-1.5">
                       <Label htmlFor="name">Full name</Label>
-                      <Input id="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                      <Input
+                        id="name"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="semail">Email</Label>
-                      <Input id="semail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                      <Input
+                        id="semail"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
                     </div>
                     <div className="space-y-1.5">
                       <Label htmlFor="spassword">Password</Label>
-                      <Input id="spassword" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                      <Input
+                        id="spassword"
+                        type="password"
+                        autoComplete="new-password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
                     </div>
-                    <Button className="w-full" disabled={busy}>Create account</Button>
+                    <Button className="w-full" disabled={busy}>
+                      Create account
+                    </Button>
                   </form>
                 </TabsContent>
               </Tabs>

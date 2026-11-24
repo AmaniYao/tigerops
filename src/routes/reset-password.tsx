@@ -27,24 +27,42 @@ function ResetPassword() {
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { toast.error("Use at least 8 characters"); return; }
+    if (password.length < 8) {
+      toast.error("Use at least 8 characters");
+      return;
+    }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Password updated");
     navigate({ to: "/dashboard", replace: true });
   }
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-card">
+      <form
+        onSubmit={submit}
+        className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-card"
+      >
         <BrandMark />
         <h1 className="font-display text-2xl font-bold">Set a new password</h1>
         <div className="space-y-1.5">
           <Label htmlFor="np">New password</Label>
-          <Input id="np" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input
+            id="np"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
-        <Button className="w-full" disabled={busy}>Save password</Button>
+        <Button className="w-full" disabled={busy}>
+          Save password
+        </Button>
       </form>
     </div>
   );
