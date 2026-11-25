@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -24,9 +25,18 @@ import { CustomerPicker } from "./customer-picker";
 import { ItemPicker } from "./item-picker";
 import { Field } from "./ui-kit";
 import { pricesQuery } from "@/lib/queries";
-import { findPrice, lineTotal, uniqueItems, unpaidBalance } from "@/lib/pricing";
+import {
+  allocatePayments,
+  canSaveInvoice,
+  creditNeedsCustomer,
+  findPrice,
+  invoiceRemaining,
+  lineTotal,
+  uniqueItems,
+  type PriceRow,
+} from "@/lib/pricing";
 import { DAY_TYPES, TIME_SLOTS, type Department } from "@/lib/departments";
-import { mwk, todayISO } from "@/lib/format";
+import { mwk, nameKey, todayISO } from "@/lib/format";
 import { isComplimentary } from "@/lib/debt";
 import { cn } from "@/lib/utils";
 
@@ -37,17 +47,33 @@ function defaultDayType(date: string) {
   return d === 0 || d === 6 ? "Weekend" : "Weekday";
 }
 
-const blank = (dept: Department) => ({
-  tx_date: todayISO(),
-  invoice_no: "",
-  customer: "",
+type Line = {
+  key: number;
+  item: string;
+  qty: string;
+  day_type: string;
+  time_slot: string;
+  unit_price: string;
+  priceTouched: boolean;
+  discount: string;
+};
+
+let seq = 1;
+const blankLine = (dept: Department, date: string): Line => ({
+  key: seq++,
   item: "",
   qty: "1",
-  day_type: dept.rateCard ? defaultDayType(todayISO()) : "",
+  day_type: dept.rateCard ? defaultDayType(date) : "",
   time_slot: dept.rateCard ? "DAY" : "",
   unit_price: "",
   priceTouched: false,
   discount: "0",
+});
+
+const blankHead = () => ({
+  tx_date: todayISO(),
+  invoice_no: "",
+  customer: "",
   cash: "",
   airtel: "",
   bank: "",
@@ -55,346 +81,460 @@ const blank = (dept: Department) => ({
   notes: "",
 });
 
+function catalogPriceFor(catalog: PriceRow[], dept: Department, l: Line, date: string) {
+  if (!l.item) return undefined;
+  const m = findPrice(catalog, {
+    department: dept.name,
+    item: l.item,
+    dayType: l.day_type || null,
+    timeSlot: l.time_slot || null,
+    date,
+  });
+  return m ? Math.max(0, Number(m.unit_price) - Number(m.discount || 0)) : undefined;
+}
+
 export function SaleDialog({
   dept,
   open,
   onOpenChange,
   editing,
+  isAdmin = false,
 }: {
   dept: Department;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   editing?: Sale | null;
+  isAdmin?: boolean;
 }) {
   const qc = useQueryClient();
   const { data: catalog = [] } = useQuery(pricesQuery);
-  const [f, setF] = useState(blank(dept));
+  const [h, setH] = useState(blankHead());
+  const [lines, setLines] = useState<Line[]>([blankLine(dept, todayISO())]);
   const [busy, setBusy] = useState(false);
-  const set = (patch: Partial<typeof f>) => setF((p) => ({ ...p, ...patch }));
+  const setHead = (patch: Partial<typeof h>) => setH((p) => ({ ...p, ...patch }));
+  const setLine = (key: number, patch: Partial<Line>) =>
+    setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   useEffect(() => {
     if (!open) return;
     if (editing) {
-      setF({
+      setH({
         tx_date: editing.tx_date,
         invoice_no: editing.invoice_no ?? "",
         customer: editing.customer_name_upper,
-        item: editing.item_name,
-        qty: String(editing.qty),
-        day_type: editing.day_type ?? "",
-        time_slot: editing.time_slot ?? "",
-        unit_price: String(editing.unit_price),
-        priceTouched: true,
-        discount: String(editing.discount),
         cash: editing.paid_cash ? String(editing.paid_cash) : "",
         airtel: editing.paid_airtel ? String(editing.paid_airtel) : "",
         bank: editing.paid_bank ? String(editing.paid_bank) : "",
-        dr: editing.paid_dr_credit ? String(editing.paid_dr_credit) : "",
+        dr: Number(editing.balance_check) > 0 && !editing.is_complimentary
+          ? String(editing.balance_check)
+          : "",
         notes: editing.notes ?? "",
       });
-    } else setF(blank(dept));
+      setLines([
+        {
+          key: seq++,
+          item: editing.item_name,
+          qty: String(editing.qty),
+          day_type: editing.day_type ?? "",
+          time_slot: editing.time_slot ?? "",
+          unit_price: String(editing.unit_price),
+          priceTouched: true,
+          discount: String(editing.discount),
+        },
+      ]);
+    } else {
+      setH(blankHead());
+      setLines([blankLine(dept, todayISO())]);
+    }
   }, [open, editing, dept]);
 
-  const items = useMemo(() => uniqueItems(catalog, dept.name), [catalog, dept.name]);
-  const match = useMemo(
-    () =>
-      f.item
-        ? findPrice(catalog, {
-            department: dept.name,
-            item: f.item,
-            dayType: f.day_type || null,
-            timeSlot: f.time_slot || null,
-            date: f.tx_date,
-          })
-        : undefined,
-    [catalog, dept.name, f.item, f.day_type, f.time_slot, f.tx_date],
-  );
-  const catalogPrice = match
-    ? Math.max(0, Number(match.unit_price) - Number(match.discount || 0))
-    : undefined;
-
+  // Fill catalog prices for lines whose price was not typed by hand.
   useEffect(() => {
-    if (!f.priceTouched && catalogPrice !== undefined) set({ unit_price: String(catalogPrice) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalogPrice]);
+    setLines((ls) => {
+      let changed = false;
+      const next = ls.map((l) => {
+        if (l.priceTouched) return l;
+        const p = catalogPriceFor(catalog, dept, l, h.tx_date);
+        if (p !== undefined && String(p) !== l.unit_price) {
+          changed = true;
+          return { ...l, unit_price: String(p) };
+        }
+        return l;
+      });
+      return changed ? next : ls;
+    });
+  }, [catalog, dept, h.tx_date, lines]);
 
-  const qty = Number(f.qty) || 0;
-  const unit = Number(f.unit_price) || 0;
-  const total = lineTotal(qty, unit, Number(f.discount) || 0);
+  const items = useMemo(() => uniqueItems(catalog, dept.name), [catalog, dept.name]);
+  const totals = lines.map((l) =>
+    lineTotal(Number(l.qty) || 0, Number(l.unit_price) || 0, Number(l.discount) || 0),
+  );
+  const total = totals.reduce((a, b) => a + b, 0);
+  // Credit is left as the unpaid balance on the sale so it becomes debt; legacy Dr settlements on
+  // imported rows are kept as they were.
+  const legacyDr = editing ? Number(editing.paid_dr_credit) || 0 : 0;
+  const credit = Number(h.dr) || 0;
   const paid = {
-    cash: Number(f.cash) || 0,
-    airtel: Number(f.airtel) || 0,
-    bank: Number(f.bank) || 0,
-    dr: Number(f.dr) || 0,
+    cash: Number(h.cash) || 0,
+    airtel: Number(h.airtel) || 0,
+    bank: Number(h.bank) || 0,
+    dr: credit + legacyDr,
   };
-  const balance = unpaidBalance(total, paid);
-  const comp = isComplimentary(f.customer);
+  const paidTotal = paid.cash + paid.airtel + paid.bank + paid.dr;
+  const remaining = invoiceRemaining(totals, paid);
+  const comp = isComplimentary(h.customer);
+  const backdated = !editing && h.tx_date < todayISO();
 
-  function payFull(method: "cash" | "airtel" | "bank") {
-    set({ cash: "", airtel: "", bank: "", dr: "", [method]: String(total) });
+  const { data: customerExists = false } = useQuery({
+    queryKey: ["customer-exists", nameKey(h.customer)],
+    enabled: open && !!h.customer,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("customers")
+        .select("id", { count: "exact", head: true })
+        .eq("match_key", nameKey(h.customer));
+      return (count ?? 0) > 0;
+    },
+  });
+  const creditBlocked = creditNeedsCustomer(credit, !!h.customer && customerExists);
+  const saveable = canSaveInvoice(remaining, comp, paidTotal) && !creditBlocked && total > 0;
+
+  function payFull(method: "cash" | "airtel" | "bank" | "dr") {
+    setHead({ cash: "", airtel: "", bank: "", dr: "", [method]: String(total - legacyDr) });
+  }
+
+  async function invoiceTaken(no: string) {
+    let q = supabase
+      .from("sales_transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("invoice_no", no);
+    if (editing?.invoice_no) q = q.neq("invoice_no", editing.invoice_no);
+    const { count } = await q;
+    return (count ?? 0) > 0;
   }
 
   async function save(addAnother: boolean) {
-    if (!f.item) {
-      toast.error("Choose a product");
-      return;
-    }
-    if (qty <= 0) {
-      toast.error("Quantity must be more than 0");
-      return;
-    }
-    if (balance > 0 && !f.customer && !comp) {
-      toast.warning("Unpaid sale without a customer name — it will show as unidentified debt.");
-    }
+    if (lines.some((l) => !l.item)) return toast.error("Choose a product on every line");
+    if (lines.some((l) => (Number(l.qty) || 0) <= 0))
+      return toast.error("Quantity must be more than 0 on every line");
+    if (creditBlocked)
+      return toast.error("Credit / Dr needs a customer who already exists in the customer list");
+    if (!saveable)
+      return toast.error(
+        remaining < 0
+          ? `Overpaid by ${mwk(-remaining)} — fix the payment amounts`
+          : `${mwk(remaining)} is not allocated — enter it as Cash, Airtel, Bank or Dr`,
+      );
     setBusy(true);
-    const row = {
-      tx_date: f.tx_date,
-      invoice_no: f.invoice_no || null,
-      department: dept.name,
-      customer_name_upper: f.customer,
-      item_name: f.item,
-      qty,
-      hours: dept.name === "PADEL" ? qty : null,
-      court_type:
-        dept.name === "PADEL" && ["COVERED", "OPEN"].includes(f.item.toUpperCase())
-          ? f.item.toUpperCase()
-          : null,
-      day_type: f.day_type || null,
-      time_slot: f.time_slot || null,
-      unit_price: unit,
-      discount: Number(f.discount) || 0,
-      net_amount: unit,
-      total_net: total,
-      paid_cash: paid.cash,
-      paid_airtel: paid.airtel,
-      paid_bank: paid.bank,
-      paid_dr_credit: paid.dr,
-      notes: f.notes || null,
-    };
-    const { error } = editing
-      ? await supabase.from("sales_transactions").update(row).eq("id", editing.id)
-      : await supabase.from("sales_transactions").insert(row);
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      let invoice = h.invoice_no.trim();
+      const changedByAdmin = isAdmin && invoice && invoice !== (editing?.invoice_no ?? "");
+      if (changedByAdmin && (await invoiceTaken(invoice))) {
+        toast.error(`Invoice ${invoice} is already used — pick another number`);
+        return;
+      }
+      if (!editing && !invoice) {
+        const { data, error } = await supabase.rpc("next_invoice_no", {
+          p_department: dept.name,
+        });
+        if (error) throw error;
+        invoice = data;
+      }
+      const splits = allocatePayments(totals, paid);
+      const rows = lines.map((l, i) => {
+        const qty = Number(l.qty) || 0;
+        const unit = Number(l.unit_price) || 0;
+        const s = splits[i]!;
+        return {
+          tx_date: h.tx_date,
+          invoice_no: invoice || null,
+          department: dept.name,
+          customer_name_upper: h.customer,
+          item_name: l.item,
+          qty,
+          hours: dept.name === "PADEL" ? qty : null,
+          court_type:
+            dept.name === "PADEL" && ["COVERED", "OPEN"].includes(l.item.toUpperCase())
+              ? l.item.toUpperCase()
+              : null,
+          day_type: l.day_type || null,
+          time_slot: l.time_slot || null,
+          unit_price: unit,
+          discount: Number(l.discount) || 0,
+          net_amount: unit,
+          total_net: totals[i] ?? 0,
+          paid_cash: s.cash,
+          paid_airtel: s.airtel,
+          paid_bank: s.bank,
+          paid_dr_credit: legacyDr,
+          notes: h.notes || null,
+        };
+      });
+      const { error } = editing
+        ? await supabase.from("sales_transactions").update(rows[0]!).eq("id", editing.id)
+        : await supabase.from("sales_transactions").insert(rows);
+      if (error) throw error;
+      if (backdated) toast.warning(`Backdated entry saved for ${h.tx_date}`);
+      toast.success(editing ? "Sale updated" : `Invoice ${invoice} saved — ${mwk(total)}`);
+      qc.invalidateQueries({ queryKey: ["sales"] });
+      qc.invalidateQueries({ queryKey: ["report"] });
+      if (addAnother && !editing) {
+        setH((p) => ({ ...blankHead(), tx_date: p.tx_date }));
+        setLines([blankLine(dept, h.tx_date)]);
+      } else onOpenChange(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
     }
-    toast.success(editing ? "Sale updated" : `Sale saved — ${mwk(total)}`);
-    qc.invalidateQueries({ queryKey: ["sales"] });
-    qc.invalidateQueries({ queryKey: ["report"] });
-    if (addAnother && !editing) {
-      setF((p) => ({
-        ...blank(dept),
-        tx_date: p.tx_date,
-        invoice_no: p.invoice_no,
-        customer: p.customer,
-        day_type: p.day_type,
-        time_slot: p.time_slot,
-      }));
-    } else onOpenChange(false);
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">
-            {editing ? "Edit sale" : `New ${dept.label} sale`}
+            {editing ? "Edit sale line" : `New ${dept.label} sale`}
           </DialogTitle>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Date">
             <Input
               type="date"
-              value={f.tx_date}
-              onChange={(e) =>
-                set({
-                  tx_date: e.target.value,
-                  ...(dept.rateCard && !editing
-                    ? { day_type: defaultDayType(e.target.value) }
-                    : {}),
-                })
-              }
+              value={h.tx_date}
+              onChange={(e) => {
+                const d = e.target.value;
+                setHead({ tx_date: d });
+                if (dept.rateCard && !editing)
+                  setLines((ls) => ls.map((l) => ({ ...l, day_type: defaultDayType(d) })));
+              }}
             />
           </Field>
-          <Field label="Inv / CS #">
-            <Input
-              value={f.invoice_no}
-              placeholder="e.g. CS050 or REG BOOK"
-              onChange={(e) => set({ invoice_no: e.target.value })}
-            />
+          <Field label="Invoice #">
+            {isAdmin ? (
+              <Input
+                value={h.invoice_no}
+                placeholder="Automatic on save"
+                onChange={(e) => setHead({ invoice_no: e.target.value.toUpperCase() })}
+              />
+            ) : (
+              <Input
+                readOnly
+                value={h.invoice_no || "Automatic on save"}
+                className="bg-muted text-muted-foreground"
+              />
+            )}
           </Field>
           <Field label="Customer">
-            <CustomerPicker value={f.customer} onChange={(v) => set({ customer: v })} />
+            <CustomerPicker value={h.customer} onChange={(v) => setHead({ customer: v })} />
           </Field>
-          <Field label={dept.rateCard ? "Product / court" : "Product"} className="sm:col-span-2">
-            <ItemPicker
-              items={items}
-              value={f.item}
-              onChange={(v) => set({ item: v, priceTouched: false })}
-            />
-          </Field>
-          <Field label={dept.name === "PADEL" ? "Hours / qty" : "Quantity"}>
-            <Input
-              type="number"
-              step="0.5"
-              min="0"
-              value={f.qty}
-              onChange={(e) => set({ qty: e.target.value })}
-            />
-          </Field>
-          {dept.rateCard && (
-            <>
-              <Field label="Day type">
-                <Select
-                  value={f.day_type}
-                  onValueChange={(v) => set({ day_type: v, priceTouched: false })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Day type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {DAY_TYPES.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {d}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field label="Time slot">
-                <Select
-                  value={f.time_slot}
-                  onValueChange={(v) => set({ time_slot: v, priceTouched: false })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Slot" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TIME_SLOTS.map((d) => (
-                      <SelectItem key={d} value={d}>
-                        {d}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <div className="hidden sm:block" />
-            </>
-          )}
-          <Field label={`Unit price${match ? "" : f.item ? " (not in price list)" : ""}`}>
-            <Input
-              type="number"
-              min="0"
-              value={f.unit_price}
-              onChange={(e) => set({ unit_price: e.target.value, priceTouched: true })}
-            />
-          </Field>
-          <Field label="Discount (MWK off the line)">
-            <Input
-              type="number"
-              min="0"
-              value={f.discount}
-              onChange={(e) => set({ discount: e.target.value })}
-            />
-          </Field>
-          <div className="rounded-md bg-ink px-3 py-2 text-ink-foreground">
-            <div className="text-[10px] uppercase tracking-widest text-ink-foreground/60">
-              Total net
-            </div>
-            <div className="figures text-xl font-semibold text-primary">{mwk(total)}</div>
+        </div>
+        {backdated && (
+          <div className="flex items-center gap-2 rounded-md border border-warning bg-warning/15 px-3 py-2 text-sm">
+            <AlertTriangle className="h-4 w-4" /> Backdated entry — this date is before today.
           </div>
+        )}
+
+        <div className="space-y-3">
+          {lines.map((l, i) => {
+            const cp = catalogPriceFor(catalog, dept, l, h.tx_date);
+            return (
+              <div key={l.key} className="rounded-lg border p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Line {i + 1}
+                  </span>
+                  {lines.length > 1 && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-7 w-7"
+                      aria-label="Remove line"
+                      onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
+                </div>
+                <div className="grid gap-3 sm:grid-cols-4">
+                  <Field
+                    label={dept.rateCard ? "Product / court" : "Product"}
+                    className="sm:col-span-2"
+                  >
+                    <ItemPicker
+                      items={items}
+                      value={l.item}
+                      onChange={(v) => setLine(l.key, { item: v, priceTouched: false })}
+                    />
+                  </Field>
+                  <Field label={dept.name === "PADEL" ? "Hours / qty" : "Quantity"}>
+                    <Input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      value={l.qty}
+                      onChange={(e) => setLine(l.key, { qty: e.target.value })}
+                    />
+                  </Field>
+                  <Field label={`Unit price${cp === undefined && l.item ? " (not listed)" : ""}`}>
+                    <Input
+                      type="number"
+                      min="0"
+                      value={l.unit_price}
+                      onChange={(e) =>
+                        setLine(l.key, { unit_price: e.target.value, priceTouched: true })
+                      }
+                    />
+                  </Field>
+                  {dept.rateCard && (
+                    <>
+                      <Field label="Day type">
+                        <Select
+                          value={l.day_type}
+                          onValueChange={(v) => setLine(l.key, { day_type: v, priceTouched: false })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Day type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {DAY_TYPES.map((d) => (
+                              <SelectItem key={d} value={d}>
+                                {d}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                      <Field label="Time slot">
+                        <Select
+                          value={l.time_slot}
+                          onValueChange={(v) =>
+                            setLine(l.key, { time_slot: v, priceTouched: false })
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Slot" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_SLOTS.map((d) => (
+                              <SelectItem key={d} value={d}>
+                                {d}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                    </>
+                  )}
+                  <Field label="Discount (MWK)">
+                    <Input
+                      type="number"
+                      min="0"
+                      value={l.discount}
+                      onChange={(e) => setLine(l.key, { discount: e.target.value })}
+                    />
+                  </Field>
+                  <div className="flex flex-col justify-end">
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      Line total
+                    </div>
+                    <div className="figures font-semibold">{mwk(totals[i])}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {!editing && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setLines((ls) => [...ls, blankLine(dept, h.tx_date)])}
+            >
+              <Plus /> Add item
+            </Button>
+          )}
         </div>
 
-        <div className="mt-2 rounded-lg border bg-muted/50 p-3">
+        <div className="rounded-md bg-ink px-3 py-2 text-ink-foreground">
+          <div className="text-[10px] uppercase tracking-widest text-ink-foreground/60">
+            Total net ({lines.length} {lines.length === 1 ? "item" : "items"})
+          </div>
+          <div className="figures text-xl font-semibold text-primary">{mwk(total)}</div>
+        </div>
+
+        <div className="rounded-lg border bg-muted/50 p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Payment
             </span>
             <div className="flex flex-wrap gap-1">
-              <Button type="button" size="sm" variant="outline" onClick={() => payFull("cash")}>
-                All cash
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => payFull("airtel")}>
-                All Airtel
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => payFull("bank")}>
-                All bank
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => set({ cash: "", airtel: "", bank: "", dr: "" })}
-              >
-                On credit
-              </Button>
+              {(["cash", "airtel", "bank", "dr"] as const).map((m) => (
+                <Button key={m} type="button" size="sm" variant="outline" onClick={() => payFull(m)}>
+                  All {m === "dr" ? "credit" : m === "cash" ? "cash" : m === "bank" ? "bank" : "Airtel"}
+                </Button>
+              ))}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Field label="Cash">
-              <Input
-                type="number"
-                min="0"
-                value={f.cash}
-                onChange={(e) => set({ cash: e.target.value })}
-              />
-            </Field>
-            <Field label="Airtel">
-              <Input
-                type="number"
-                min="0"
-                value={f.airtel}
-                onChange={(e) => set({ airtel: e.target.value })}
-              />
-            </Field>
-            <Field label="Bank">
-              <Input
-                type="number"
-                min="0"
-                value={f.bank}
-                onChange={(e) => set({ bank: e.target.value })}
-              />
-            </Field>
-            <Field label="Dr">
-              <Input
-                type="number"
-                min="0"
-                value={f.dr}
-                onChange={(e) => set({ dr: e.target.value })}
-              />
-            </Field>
+            {(
+              [
+                ["cash", "Cash"],
+                ["airtel", "Airtel"],
+                ["bank", "Bank"],
+                ["dr", "Credit (debt)"],
+              ] as const
+            ).map(([k, label]) => (
+              <Field key={k} label={label}>
+                <Input
+                  type="number"
+                  min="0"
+                  value={h[k]}
+                  onChange={(e) => setHead({ [k]: e.target.value })}
+                />
+              </Field>
+            ))}
           </div>
           <div
             className={cn(
-              "mt-3 text-sm",
-              balance > 0
-                ? "text-destructive"
-                : balance < 0
-                  ? "text-warning-foreground"
-                  : "text-success",
+              "mt-3 text-sm font-medium",
+              remaining === 0 && !creditBlocked
+                ? "text-success"
+                : remaining > 0 && comp && paidTotal === 0
+                  ? "text-muted-foreground"
+                  : "text-destructive",
             )}
           >
-            {balance > 0
-              ? comp
-                ? `Unpaid ${mwk(balance)} — complimentary, not counted as debt`
-                : `Unpaid ${mwk(balance)} goes to ${f.customer || "unidentified"} debt`
-              : balance < 0
-                ? `Overpaid by ${mwk(-balance)} — check the amounts`
-                : "Fully paid"}
+            {remaining > 0
+              ? comp && paidTotal === 0
+                ? `Complimentary ${mwk(remaining)} — not counted as debt`
+                : `Remaining to allocate: ${mwk(remaining)}`
+              : remaining < 0
+                ? `Overpaid by ${mwk(-remaining)} — reduce the amounts`
+                : "Fully allocated"}
           </div>
+          {legacyDr > 0 && (
+            <div className="mt-1 text-xs text-muted-foreground">
+              Includes {mwk(legacyDr)} recorded as Dr in the original workbook.
+            </div>
+          )}
+          {creditBlocked && (
+            <div className="mt-1 text-sm text-destructive">
+              Credit / Dr needs a customer from the customer list.
+            </div>
+          )}
         </div>
         <Field label="Notes">
-          <Textarea rows={2} value={f.notes} onChange={(e) => set({ notes: e.target.value })} />
+          <Textarea rows={2} value={h.notes} onChange={(e) => setHead({ notes: e.target.value })} />
         </Field>
         <DialogFooter className="gap-2">
           {!editing && (
-            <Button variant="outline" disabled={busy} onClick={() => save(true)}>
+            <Button variant="outline" disabled={busy || !saveable} onClick={() => save(true)}>
               Save & add another
             </Button>
           )}
-          <Button disabled={busy} onClick={() => save(false)}>
-            {editing ? "Save changes" : "Save sale"}
+          <Button disabled={busy || !saveable} onClick={() => save(false)}>
+            {editing ? "Save changes" : "Save invoice"}
           </Button>
         </DialogFooter>
       </DialogContent>

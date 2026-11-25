@@ -15,6 +15,20 @@
       "when": 1795246567105,
       "tag": "0001_reconciliation_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795591054527,
+      "tag": "0002_add_director_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795591079633,
+      "tag": "0003_director_access_invoice_numbers",
+      "breakpoints": true
     }
   ]
 }

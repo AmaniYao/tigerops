@@ -7,3 +7,8 @@
 - [x] Expenses, automatic expenditures, float, stock, advance liability
 - [x] Dashboard, summary/reconciliation, monthly report, executive summary, customer revenue
 - [x] Price catalog + settings (admin), CSV import tool
+- [ ] Director role (read-only sales, customers, payments, debtors, reports; dashboard without target/trend)
+- [ ] Multi-item invoices, credit needs customer, live remaining/overpaid check
+- [ ] Automatic invoice numbers per department + recorded-by on sales
+- [ ] Daily department view, staff hide summary cards, print for finance/admin
+- [ ] Debtor ledger Show Settled fix, duplicate invoice/backdated warnings

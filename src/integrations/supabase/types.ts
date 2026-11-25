@@ -176,6 +176,24 @@ export type Database = {
         }
         Relationships: []
       }
+      invoice_counters: {
+        Row: {
+          department: string
+          last_no: number
+          prefix: string
+        }
+        Insert: {
+          department: string
+          last_no?: number
+          prefix: string
+        }
+        Update: {
+          department?: string
+          last_no?: number
+          prefix?: string
+        }
+        Relationships: []
+      }
       payments_log: {
         Row: {
           amount: number
@@ -319,6 +337,7 @@ export type Database = {
           paid_cash: number
           paid_dr_credit: number
           qty: number
+          recorded_by_name: string | null
           time_slot: string | null
           total_net: number
           tx_date: string
@@ -347,6 +366,7 @@ export type Database = {
           paid_cash?: number
           paid_dr_credit?: number
           qty?: number
+          recorded_by_name?: string | null
           time_slot?: string | null
           total_net?: number
           tx_date?: string
@@ -375,6 +395,7 @@ export type Database = {
           paid_cash?: number
           paid_dr_credit?: number
           qty?: number
+          recorded_by_name?: string | null
           time_slot?: string | null
           total_net?: number
           tx_date?: string
@@ -574,6 +595,7 @@ export type Database = {
         }[]
       }
       name_key: { Args: { _name: string }; Returns: string }
+      next_invoice_no: { Args: { p_department: string }; Returns: string }
       payment_summary: {
         Args: { p_end: string; p_start: string }
         Returns: {
@@ -600,7 +622,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "finance" | "staff"
+      app_role: "admin" | "finance" | "staff" | "director"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -728,7 +750,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "finance", "staff"],
+      app_role: ["admin", "finance", "staff", "director"],
     },
   },
 } as const

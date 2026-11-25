@@ -69,3 +69,50 @@ export function uniqueItems(catalog: PriceRow[], department: string): string[] {
   }
   return [...set.values()].sort((a, b) => a.localeCompare(b));
 }
+
+export type PaidSplit = { cash: number; airtel: number; bank: number; dr: number };
+
+/** What is still to allocate on an invoice: positive = remaining, negative = overpaid. */
+export function invoiceRemaining(lineTotals: number[], paid: Partial<PaidSplit>): number {
+  const total = lineTotals.reduce((a, b) => a + (Number(b) || 0), 0);
+  return Math.round(unpaidBalance(total, paid) * 100) / 100;
+}
+
+/** An invoice may be saved only when every kwacha is allocated (unless complimentary and unpaid). */
+export function canSaveInvoice(remaining: number, complimentary: boolean, paidTotal: number): boolean {
+  if (remaining < 0) return false;
+  if (remaining === 0) return true;
+  return complimentary && paidTotal === 0;
+}
+
+/** Credit / Dr needs a named existing customer. */
+export function creditNeedsCustomer(dr: number, customerExists: boolean): boolean {
+  return (Number(dr) || 0) > 0 && !customerExists;
+}
+
+/** Spread one invoice's Cash, Airtel, Bank and Dr across its lines, filling each line in order. */
+export function allocatePayments(lineTotals: number[], paid: Partial<PaidSplit>): PaidSplit[] {
+  const left: PaidSplit = {
+    cash: Number(paid.cash) || 0,
+    airtel: Number(paid.airtel) || 0,
+    bank: Number(paid.bank) || 0,
+    dr: Number(paid.dr) || 0,
+  };
+  const keys: (keyof PaidSplit)[] = ["cash", "airtel", "bank", "dr"];
+  return lineTotals.map((t) => {
+    let need = Number(t) || 0;
+    const out: PaidSplit = { cash: 0, airtel: 0, bank: 0, dr: 0 };
+    for (const k of keys) {
+      const take = Math.min(need, left[k]);
+      out[k] = take;
+      left[k] -= take;
+      need -= take;
+    }
+    return out;
+  });
+}
+
+/** Invoice numbers look like BEV-000001. */
+export function formatInvoiceNo(prefix: string, n: number): string {
+  return `${prefix}-${String(n).padStart(6, "0")}`;
+}
