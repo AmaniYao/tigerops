@@ -29,6 +29,13 @@
       "when": 1795591079633,
       "tag": "0003_director_access_invoice_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795669756550,
+      "tag": "0004_invoice_guardrails_and_director_report_access",
+      "breakpoints": true
     }
   ]
 }

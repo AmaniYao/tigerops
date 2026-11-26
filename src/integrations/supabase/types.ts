@@ -313,12 +313,37 @@ export type Database = {
         }
         Relationships: []
       }
+      sale_invoices: {
+        Row: {
+          created_at: string
+          created_by: string
+          department: string
+          id: string
+          invoice_no: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          department: string
+          id?: string
+          invoice_no: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          department?: string
+          id?: string
+          invoice_no?: string
+        }
+        Relationships: []
+      }
       sales_transactions: {
         Row: {
           balance_check: number | null
           court_type: string | null
           created_at: string
           created_by: string | null
+          credit_allocated: number | null
           customer_id: string | null
           customer_name_upper: string
           day_type: string | null
@@ -326,6 +351,7 @@ export type Database = {
           discount: number
           hours: number | null
           id: string
+          invoice_id: string | null
           invoice_no: string | null
           is_complimentary: boolean | null
           item_name: string
@@ -338,6 +364,7 @@ export type Database = {
           paid_dr_credit: number
           qty: number
           recorded_by_name: string | null
+          recorded_by_user_id: string | null
           time_slot: string | null
           total_net: number
           tx_date: string
@@ -348,6 +375,7 @@ export type Database = {
           court_type?: string | null
           created_at?: string
           created_by?: string | null
+          credit_allocated?: number | null
           customer_id?: string | null
           customer_name_upper?: string
           day_type?: string | null
@@ -355,6 +383,7 @@ export type Database = {
           discount?: number
           hours?: number | null
           id?: string
+          invoice_id?: string | null
           invoice_no?: string | null
           is_complimentary?: boolean | null
           item_name: string
@@ -367,6 +396,7 @@ export type Database = {
           paid_dr_credit?: number
           qty?: number
           recorded_by_name?: string | null
+          recorded_by_user_id?: string | null
           time_slot?: string | null
           total_net?: number
           tx_date?: string
@@ -377,6 +407,7 @@ export type Database = {
           court_type?: string | null
           created_at?: string
           created_by?: string | null
+          credit_allocated?: number | null
           customer_id?: string | null
           customer_name_upper?: string
           day_type?: string | null
@@ -384,6 +415,7 @@ export type Database = {
           discount?: number
           hours?: number | null
           id?: string
+          invoice_id?: string | null
           invoice_no?: string | null
           is_complimentary?: boolean | null
           item_name?: string
@@ -396,6 +428,7 @@ export type Database = {
           paid_dr_credit?: number
           qty?: number
           recorded_by_name?: string | null
+          recorded_by_user_id?: string | null
           time_slot?: string | null
           total_net?: number
           tx_date?: string
@@ -407,6 +440,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_transactions_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sale_invoices"
             referencedColumns: ["id"]
           },
         ]
@@ -619,6 +659,17 @@ export type Database = {
           unnamed_debt_amount: number
           unnamed_debt_count: number
         }[]
+      }
+      report_targets: {
+        Args: { p_month: string }
+        Returns: {
+          monthly_expense_budget: number
+          monthly_sales_target: number
+        }[]
+      }
+      save_sale_invoice: {
+        Args: { p_edit_id?: string; p_rows: Json }
+        Returns: string
       }
     }
     Enums: {

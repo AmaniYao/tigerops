@@ -27,7 +27,7 @@ import {
 } from "@/components/app/ui-kit";
 import { PaymentDialog } from "@/components/app/payment-dialog";
 import { requireArea } from "@/lib/session";
-import { canDeleteRecords } from "@/lib/roles";
+import { canDeleteRecords, canRecordPayments } from "@/lib/roles";
 import { fmtDate, monthEnd, monthStart, mwkShort, todayISO } from "@/lib/format";
 import { usePaymentSummary } from "@/lib/report-hooks";
 
@@ -93,9 +93,9 @@ function PaymentsPage() {
                 setPage(0);
               }}
             />
-            <Button onClick={() => setOpen(true)}>
+            {canRecordPayments(roles) && <Button onClick={() => setOpen(true)}>
               <Plus /> Record payment
-            </Button>
+            </Button>}
           </>
         }
       />
@@ -172,7 +172,7 @@ function PaymentsPage() {
           <Pager page={page} pageSize={PAGE} total={data?.count ?? 0} onPage={setPage} />
         </div>
       </Panel>
-      <PaymentDialog open={open} onOpenChange={setOpen} />
+      {canRecordPayments(roles) && <PaymentDialog open={open} onOpenChange={setOpen} />}
     </div>
   );
 }

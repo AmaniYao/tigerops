@@ -133,3 +133,16 @@
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
+
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  .print-blocked { display: none !important; }
+  .no-print, .print-allowed button, .print-allowed input, .print-allowed nav { display: none !important; }
+  .print-allowed .app-content { padding-left: 0 !important; }
+  .print-allowed main { max-width: none; padding: 0; }
+  .print-allowed .overflow-x-auto, .print-allowed .overflow-auto { overflow: visible; max-height: none; }
+  .print-allowed table { font-size: 9px; width: 100%; }
+  .print-allowed tr { break-inside: avoid; }
+  .print-allowed thead { display: table-header-group; }
+  .print-allowed { color: var(--foreground); background: var(--background); }
+}

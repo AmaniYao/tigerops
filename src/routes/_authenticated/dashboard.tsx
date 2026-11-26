@@ -20,6 +20,7 @@ import { MonthPicker, PageHeader, Panel, StatCard } from "@/components/app/ui-ki
 import { Progress } from "@/components/ui/progress";
 import { configQuery, monthSettingsQuery } from "@/lib/queries";
 import { requireArea } from "@/lib/session";
+import { canSeeDashboardPerformance } from "@/lib/roles";
 import { DEPARTMENTS, deptLabel } from "@/lib/departments";
 import {
   fmtDate,
@@ -48,6 +49,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function Dashboard() {
+  const { roles } = Route.useRouteContext();
+  const showPerformance = canSeeDashboardPerformance(roles);
   const [month, setMonth] = useState(monthStart(todayISO()));
   const start = month;
   const end = monthEnd(month);
@@ -140,7 +143,7 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Panel title="Performance against target" className="lg:col-span-1">
+        {showPerformance && <Panel title="Performance against target" className="lg:col-span-1">
           <div className="space-y-5">
             <div>
               <div className="flex justify-between text-sm">
@@ -191,8 +194,8 @@ function Dashboard() {
               </div>
             </div>
           </div>
-        </Panel>
-        <Panel title="Sales by department" className="lg:col-span-2">
+        </Panel>}
+        <Panel title="Sales by department" className={showPerformance ? "lg:col-span-2" : "lg:col-span-3"}>
           <div className="h-64">
             <ResponsiveContainer>
               <BarChart data={deptData} margin={{ left: 0, right: 8 }}>
@@ -214,7 +217,7 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Panel title="Monthly trend">
+        {showPerformance && <Panel title="Monthly trend">
           <div className="h-64">
             <ResponsiveContainer>
               <LineChart data={trend}>
@@ -239,7 +242,7 @@ function Dashboard() {
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </Panel>
+        </Panel>}
         <Panel title="Daily sales this month">
           <div className="h-64">
             <ResponsiveContainer>

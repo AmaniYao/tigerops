@@ -1,4 +1,4 @@
-export type AppRole = "admin" | "finance" | "staff";
+export type AppRole = "admin" | "finance" | "staff" | "director";
 
 export type Area =
   | "dashboard"
@@ -20,20 +20,22 @@ export type Area =
 const ALL: AppRole[] = ["admin", "finance", "staff"];
 const FIN: AppRole[] = ["admin", "finance"];
 const ADMIN: AppRole[] = ["admin"];
+const REVIEW: AppRole[] = ["admin", "finance", "director"];
+const SALES_READ: AppRole[] = [...ALL, "director"];
 
 /** Who may open each area of the app. Mirrors the database security rules. */
 export const AREA_ACCESS: Record<Area, AppRole[]> = {
-  dashboard: FIN,
-  sales: ALL,
-  customers: ALL,
-  payments: FIN,
-  debtors: FIN,
+  dashboard: REVIEW,
+  sales: SALES_READ,
+  customers: SALES_READ,
+  payments: REVIEW,
+  debtors: REVIEW,
   reminders: FIN,
   expenses: ALL,
   float: ALL,
   stock: ALL,
   advances: ALL,
-  reports: FIN,
+  reports: REVIEW,
   prices: FIN,
   settings: ADMIN,
   users: ADMIN,
@@ -55,6 +57,10 @@ export const canRecordPayments = (roles: AppRole[]) =>
   roles.includes("admin") || roles.includes("finance");
 export const canEditCustomers = (roles: AppRole[]) =>
   roles.includes("admin") || roles.includes("finance");
+export const canPrint = (roles: AppRole[]) => roles.some((r) => FIN.includes(r));
+export const canSeeSalesSummary = (roles: AppRole[]) => roles.some((r) => REVIEW.includes(r));
+export const canSeeDashboardPerformance = (roles: AppRole[]) => roles.some((r) => FIN.includes(r));
+export const canAddCustomers = (roles: AppRole[]) => roles.some((r) => ALL.includes(r));
 
 export function homePath(roles: AppRole[]): "/dashboard" | "/sales/$dept" {
   return canAccess(roles, "dashboard") ? "/dashboard" : "/sales/$dept";
@@ -64,4 +70,5 @@ export const ROLE_LABEL: Record<AppRole, string> = {
   admin: "Admin",
   finance: "Finance",
   staff: "Staff",
+  director: "Director",
 };

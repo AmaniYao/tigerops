@@ -36,6 +36,7 @@ const ROLE_HELP: Record<AppRole, string> = {
   finance:
     "Sees all sales and reports; manages payments, debtor ledger and reminders. Cannot change prices or users.",
   admin: "Full access including prices, settings, users and data import.",
+  director: "Reviews dashboard, sales, customers, payments, debts and reports. No operations or administration access.",
 };
 
 function UsersPage() {
@@ -100,7 +101,7 @@ function UsersPage() {
         subtitle="New sign-ups wait here without access until you give them a role."
       />
       <div className="mb-6 grid gap-3 md:grid-cols-3">
-        {(["staff", "finance", "admin"] as AppRole[]).map((r) => (
+        {(["staff", "finance", "director", "admin"] as AppRole[]).map((r) => (
           <div key={r} className="rounded-lg border bg-card p-4 shadow-card">
             <div className="font-display font-bold">{ROLE_LABEL[r]}</div>
             <p className="mt-1 text-xs text-muted-foreground">{ROLE_HELP[r]}</p>
@@ -145,6 +146,7 @@ function UsersPage() {
                       <SelectItem value="none">No access</SelectItem>
                       <SelectItem value="staff">Staff</SelectItem>
                       <SelectItem value="finance">Finance</SelectItem>
+                      <SelectItem value="director">Director</SelectItem>
                       <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                   </Select>

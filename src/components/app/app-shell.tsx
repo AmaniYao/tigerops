@@ -33,7 +33,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "./brand";
-import { canAccess, ROLE_LABEL, type AppRole, type Area } from "@/lib/roles";
+import { canAccess, canPrint, ROLE_LABEL, type AppRole, type Area } from "@/lib/roles";
 import type { Me } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -248,16 +248,16 @@ export function AppShell({
     </div>
   );
   return (
-    <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{sidebar()}</aside>
+    <div className={cn("min-h-screen", canPrint(roles) ? "print-allowed" : "print-blocked")}>
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{sidebar()}</aside>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-64 border-none p-0">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           {sidebar(() => setOpen(false))}
         </SheetContent>
       </Sheet>
-      <div className="lg:pl-64">
-        <div className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur lg:hidden">
+      <div className="app-content lg:pl-64">
+        <div className="no-print sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur lg:hidden">
           <Button size="icon" variant="ghost" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu />
           </Button>
@@ -280,7 +280,7 @@ export function PendingAccess({ me }: { me: Me }) {
           <h1 className="font-display text-2xl font-bold">Waiting for access</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             You're signed in as <span className="font-medium text-foreground">{me.email}</span>
-            {me.isActive ? "" : " (account paused)"}. Ask an admin to give you the Staff, Finance or
+            {me.isActive ? "" : " (account paused)"}. Ask an admin to give you the Staff, Finance, Director or
             Admin role, then refresh this page.
           </p>
           <div className="mt-6 flex gap-2">
