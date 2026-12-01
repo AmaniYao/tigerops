@@ -214,17 +214,26 @@ export function SaleDialog({
   }
 
   async function save(addAnother: boolean) {
-    if (lines.some((l) => !l.item)) return toast.error("Choose a product on every line");
-    if (lines.some((l) => (Number(l.qty) || 0) <= 0))
-      return toast.error("Quantity must be more than 0 on every line");
-    if (creditBlocked)
-      return toast.error("Credit / Dr needs a customer who already exists in the customer list");
-    if (!saveable)
-      return toast.error(
+    if (lines.some((l) => !l.item)) {
+      toast.error("Choose a product on every line");
+      return;
+    }
+    if (lines.some((l) => (Number(l.qty) || 0) <= 0)) {
+      toast.error("Quantity must be more than 0 on every line");
+      return;
+    }
+    if (creditBlocked) {
+      toast.error("Credit / Dr needs a customer who already exists in the customer list");
+      return;
+    }
+    if (!saveable) {
+      toast.error(
         remaining < 0
           ? `Overpaid by ${mwk(-remaining)} — fix the payment amounts`
           : `${mwk(remaining)} is not allocated — enter it as Cash, Airtel, Bank or Dr`,
       );
+      return;
+    }
     setBusy(true);
     try {
       let invoice = h.invoice_no.trim();
