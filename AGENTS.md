@@ -36,3 +36,4 @@ use the editor.
 - Debt is computed live by the `debt_lines` / `customer_balances` views (unpaid sale balance minus payments, oldest-first per name key) — never stored. Why: balances stay correct when sales or payments are edited.
 - Reports aggregate in SQL functions (`dept_summary`, `monthly_sales`, …) and lists page with `.range()` or `fetchAll`. Why: the data API returns at most 1000 rows per request.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only, `ssr: false`) and call `requireArea` in `beforeLoad`. Why: the session is in browser storage.
+- Sales save only through the `save_sale_invoice` RPC (all lines share one invoice_id/number). Staff type the number only for FOOD ("Inv / CS #"); other departments are automatic, admin-only edits. Why: numbering and validation must be enforced in the database.

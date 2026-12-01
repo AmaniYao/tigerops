@@ -151,3 +151,23 @@ describe("debts", () => {
     expect(nameKey("Mo. Malida")).toBe(nameKey("MO MALIDA"));
   });
 });
+
+import { splitInvoicePayments } from "@/lib/pricing";
+
+describe("multi-line invoice save", () => {
+  it("splits cash and credit so each line's payments + credit equal its total", () => {
+    const totals = [5000, 3000, 2000];
+    const rows = splitInvoicePayments(totals, { cash: 6000, credit: 4000 });
+    rows.forEach((r, i) => {
+      expect(r.paid_cash + r.paid_airtel + r.paid_bank + r.paid_dr_credit + r.credit_allocated).toBe(
+        totals[i],
+      );
+      expect(r.paid_dr_credit).toBe(0);
+    });
+    expect(rows.reduce((a, r) => a + r.credit_allocated, 0)).toBe(4000);
+  });
+  it("keeps legacy workbook Dr separate from new credit when editing", () => {
+    const [r] = splitInvoicePayments([10000], { cash: 2000, credit: 3000 }, 5000);
+    expect(r).toEqual({ paid_cash: 2000, paid_airtel: 0, paid_bank: 0, paid_dr_credit: 5000, credit_allocated: 3000 });
+  });
+});

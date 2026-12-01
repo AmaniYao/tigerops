@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -26,12 +26,12 @@ import { ItemPicker } from "./item-picker";
 import { Field } from "./ui-kit";
 import { pricesQuery } from "@/lib/queries";
 import {
-  allocatePayments,
   canSaveInvoice,
   creditNeedsCustomer,
   findPrice,
   invoiceRemaining,
   lineTotal,
+  splitInvoicePayments,
   uniqueItems,
   type PriceRow,
 } from "@/lib/pricing";
@@ -183,7 +183,8 @@ export function SaleDialog({
   const paidTotal = paid.cash + paid.airtel + paid.bank + paid.dr;
   const remaining = invoiceRemaining(totals, paid);
   const comp = isComplimentary(h.customer);
-  const backdated = !editing && h.tx_date < todayISO();
+  const isFood = dept.name === "FOOD";
+  const canTypeInvoice = isAdmin || isFood;
 
   const { data: customerExists = false } = useQuery({
     queryKey: ["customer-exists", nameKey(h.customer)],
@@ -222,6 +223,10 @@ export function SaleDialog({
       toast.error("Quantity must be more than 0 on every line");
       return;
     }
+    if (isFood && !h.invoice_no.trim()) {
+      toast.error("Enter the Inv / CS # from the receipt book");
+      return;
+    }
     if (creditBlocked) {
       toast.error("Credit / Dr needs a customer who already exists in the customer list");
       return;
@@ -236,20 +241,17 @@ export function SaleDialog({
     }
     setBusy(true);
     try {
-      let invoice = h.invoice_no.trim();
-      const changedByAdmin = isAdmin && invoice && invoice !== (editing?.invoice_no ?? "");
-      if (changedByAdmin && (await invoiceTaken(invoice))) {
-        toast.error(`Invoice ${invoice} is already used — pick another number`);
+      const invoice = h.invoice_no.trim().toUpperCase();
+      const changed = canTypeInvoice && invoice && invoice !== (editing?.invoice_no ?? "");
+      if (changed && (await invoiceTaken(invoice))) {
+        toast.error(`Invoice ${invoice} is already used — enter a different number`);
         return;
       }
-      if (!editing && !invoice) {
-        const { data, error } = await supabase.rpc("next_invoice_no", {
-          p_department: dept.name,
-        });
-        if (error) throw error;
-        invoice = data;
-      }
-      const splits = allocatePayments(totals, paid);
+      const splits = splitInvoicePayments(
+        totals,
+        { cash: paid.cash, airtel: paid.airtel, bank: paid.bank, credit },
+        legacyDr,
+      );
       const rows = lines.map((l, i) => {
         const qty = Number(l.qty) || 0;
         const unit = Number(l.unit_price) || 0;
@@ -272,19 +274,18 @@ export function SaleDialog({
           discount: Number(l.discount) || 0,
           net_amount: unit,
           total_net: totals[i] ?? 0,
-          paid_cash: s.cash,
-          paid_airtel: s.airtel,
-          paid_bank: s.bank,
-          paid_dr_credit: legacyDr,
+          ...s,
           notes: h.notes || null,
         };
       });
-      const { error } = editing
-        ? await supabase.from("sales_transactions").update(rows[0]!).eq("id", editing.id)
-        : await supabase.from("sales_transactions").insert(rows);
+      const { data: savedNo, error } = await supabase.rpc("save_sale_invoice", {
+        p_rows: rows,
+        ...(editing ? { p_edit_id: editing.id } : {}),
+      });
       if (error) throw error;
-      if (backdated) toast.warning(`Backdated entry saved for ${h.tx_date}`);
-      toast.success(editing ? "Sale updated" : `Invoice ${invoice} saved — ${mwk(total)}`);
+      toast.success(
+        editing ? `Sale updated — invoice ${savedNo}` : `Invoice ${savedNo} saved — ${mwk(total)}`,
+      );
       qc.invalidateQueries({ queryKey: ["sales"] });
       qc.invalidateQueries({ queryKey: ["report"] });
       if (addAnother && !editing) {
@@ -319,11 +320,12 @@ export function SaleDialog({
               }}
             />
           </Field>
-          <Field label="Invoice #">
-            {isAdmin ? (
+          <Field label={isFood ? "Inv / CS #" : "Invoice #"}>
+            {canTypeInvoice ? (
               <Input
                 value={h.invoice_no}
-                placeholder="Automatic on save"
+                required={isFood}
+                placeholder={isFood ? "e.g. CS2456" : "Automatic on save"}
                 onChange={(e) => setHead({ invoice_no: e.target.value.toUpperCase() })}
               />
             ) : (
@@ -338,11 +340,6 @@ export function SaleDialog({
             <CustomerPicker value={h.customer} onChange={(v) => setHead({ customer: v })} />
           </Field>
         </div>
-        {backdated && (
-          <div className="flex items-center gap-2 rounded-md border border-warning bg-warning/15 px-3 py-2 text-sm">
-            <AlertTriangle className="h-4 w-4" /> Backdated entry — this date is before today.
-          </div>
-        )}
 
         <div className="space-y-3">
           {lines.map((l, i) => {

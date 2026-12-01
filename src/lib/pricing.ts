@@ -116,3 +116,41 @@ export function allocatePayments(lineTotals: number[], paid: Partial<PaidSplit>)
 export function formatInvoiceNo(prefix: string, n: number): string {
   return `${prefix}-${String(n).padStart(6, "0")}`;
 }
+
+export type LinePayment = {
+  paid_cash: number;
+  paid_airtel: number;
+  paid_bank: number;
+  paid_dr_credit: number;
+  credit_allocated: number;
+};
+
+/**
+ * Per-line payment fields for save_sale_invoice: Cash, Airtel, Bank and new credit fill each line in
+ * order, so every line's payments + credit equal its total. Legacy workbook Dr (edits only) stays in
+ * paid_dr_credit; new credit goes to credit_allocated.
+ */
+export function splitInvoicePayments(
+  lineTotals: number[],
+  paid: { cash?: number; airtel?: number; bank?: number; credit?: number },
+  legacyDr = 0,
+): LinePayment[] {
+  const splits = allocatePayments(lineTotals, {
+    cash: Number(paid.cash) || 0,
+    airtel: Number(paid.airtel) || 0,
+    bank: Number(paid.bank) || 0,
+    dr: (Number(paid.credit) || 0) + legacyDr,
+  });
+  let legacyLeft = legacyDr;
+  return splits.map((s) => {
+    const legacy = Math.min(s.dr, legacyLeft);
+    legacyLeft -= legacy;
+    return {
+      paid_cash: s.cash,
+      paid_airtel: s.airtel,
+      paid_bank: s.bank,
+      paid_dr_credit: legacy,
+      credit_allocated: Math.round((s.dr - legacy) * 100) / 100,
+    };
+  });
+}

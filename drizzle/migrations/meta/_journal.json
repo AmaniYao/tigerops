@@ -36,6 +36,13 @@
       "when": 1795669756550,
       "tag": "0004_invoice_guardrails_and_director_report_access",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796083982769,
+      "tag": "0005_food_staff_receipt_numbers",
+      "breakpoints": true
     }
   ]
 }
