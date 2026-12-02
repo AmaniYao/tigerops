@@ -37,3 +37,4 @@ use the editor.
 - Reports aggregate in SQL functions (`dept_summary`, `monthly_sales`, …) and lists page with `.range()` or `fetchAll`. Why: the data API returns at most 1000 rows per request.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only, `ssr: false`) and call `requireArea` in `beforeLoad`. Why: the session is in browser storage.
 - Sales save only through the `save_sale_invoice` RPC (all lines share one invoice_id/number). Staff type the number only for FOOD ("Inv / CS #"); other departments are automatic, admin-only edits. Why: numbering and validation must be enforced in the database.
+- Staff sales use recorder UUID and creation time, enforced by SELECT RLS; daily cards use the invoker-rights `staff_sales_today` RPC and client time-window helpers in `staff-sales`. Why: staff totals must not expose other recorders or depend on backdated sale dates.

@@ -26,6 +26,7 @@ export type Database = {
           opening_float: number
           reminder_template: string
         }
+        ComputedFields: never
         Insert: {
           company_phone?: string | null
           default_expense_budget?: number
@@ -60,12 +61,13 @@ export type Database = {
           notes: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           customer_name: string
           id?: string
-          match_key?: string | null
+          match_key?: never
           notes?: string | null
           phone?: string | null
         }
@@ -74,7 +76,7 @@ export type Database = {
           created_by?: string | null
           customer_name?: string
           id?: string
-          match_key?: string | null
+          match_key?: never
           notes?: string | null
           phone?: string | null
         }
@@ -89,6 +91,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           last_contacted?: string | null
           match_key: string
@@ -130,6 +133,7 @@ export type Database = {
           sessions_used: number | null
           unit_cost: number | null
         }
+        ComputedFields: never
         Insert: {
           amount_in?: number
           amount_out?: number
@@ -182,6 +186,7 @@ export type Database = {
           last_no: number
           prefix: string
         }
+        ComputedFields: never
         Insert: {
           department: string
           last_no?: number
@@ -207,6 +212,7 @@ export type Database = {
           notes: string | null
           payment_date: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -214,7 +220,7 @@ export type Database = {
           customer_id?: string | null
           customer_name_upper: string
           id?: string
-          match_key?: string | null
+          match_key?: never
           method?: string
           notes?: string | null
           payment_date?: string
@@ -226,7 +232,7 @@ export type Database = {
           customer_id?: string | null
           customer_name_upper?: string
           id?: string
-          match_key?: string | null
+          match_key?: never
           method?: string
           notes?: string | null
           payment_date?: string
@@ -257,6 +263,7 @@ export type Database = {
           time_slot: string | null
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           court_type?: string | null
@@ -297,6 +304,7 @@ export type Database = {
           id: string
           is_active: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -321,6 +329,7 @@ export type Database = {
           id: string
           invoice_no: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -370,8 +379,9 @@ export type Database = {
           tx_date: string
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
-          balance_check?: number | null
+          balance_check?: never
           court_type?: string | null
           created_at?: string
           created_by?: string | null
@@ -385,9 +395,9 @@ export type Database = {
           id?: string
           invoice_id?: string | null
           invoice_no?: string | null
-          is_complimentary?: boolean | null
+          is_complimentary?: never
           item_name: string
-          match_key?: string | null
+          match_key?: never
           net_amount?: number
           notes?: string | null
           paid_airtel?: number
@@ -403,7 +413,7 @@ export type Database = {
           unit_price?: number
         }
         Update: {
-          balance_check?: number | null
+          balance_check?: never
           court_type?: string | null
           created_at?: string
           created_by?: string | null
@@ -417,9 +427,9 @@ export type Database = {
           id?: string
           invoice_id?: string | null
           invoice_no?: string | null
-          is_complimentary?: boolean | null
+          is_complimentary?: never
           item_name?: string
-          match_key?: string | null
+          match_key?: never
           net_amount?: number
           notes?: string | null
           paid_airtel?: number
@@ -459,6 +469,7 @@ export type Database = {
           monthly_sales_target: number
           reporting_month: string
         }
+        ComputedFields: never
         Insert: {
           cutoff_date?: string | null
           id?: string
@@ -481,6 +492,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -514,6 +526,7 @@ export type Database = {
           total_paid: number | null
           total_settled: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       debt_lines: {
@@ -531,6 +544,7 @@ export type Database = {
           settled: number | null
           tx_date: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "sales_transactions_customer_id_fkey"
@@ -552,6 +566,7 @@ export type Database = {
           stock_value: number | null
           unit_price: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -625,7 +640,7 @@ export type Database = {
         }[]
       }
       monthly_sales: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           debt_created: number
           department: string
@@ -670,6 +685,16 @@ export type Database = {
       save_sale_invoice: {
         Args: { p_edit_id?: string; p_rows: Json }
         Returns: string
+      }
+      staff_sales_today: {
+        Args: { p_department: string }
+        Returns: {
+          airtel: number
+          bank: number
+          cash: number
+          credit: number
+          total_sold: number
+        }[]
       }
     }
     Enums: {

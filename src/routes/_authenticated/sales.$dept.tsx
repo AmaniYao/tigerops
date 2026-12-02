@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,9 +27,10 @@ import {
   StatCard,
 } from "@/components/app/ui-kit";
 import { SaleDialog } from "@/components/app/sale-dialog";
-import { deptBySlug } from "@/lib/departments";
+import { deptBySlug, type Department } from "@/lib/departments";
 import { fmtDate, monthEnd, monthStart, mwk, mwkShort, todayISO } from "@/lib/format";
-import { canDeleteRecords, canEnterSales } from "@/lib/roles";
+import { canDeleteRecords, canEnterSales, isAdmin } from "@/lib/roles";
+import { canEditDepartmentSale, recentSalesStart, staffSalesOnly } from "@/lib/staff-sales";
 import { requireArea } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/sales/$dept")({
@@ -37,9 +38,17 @@ export const Route = createFileRoute("/_authenticated/sales/$dept")({
     requireArea(context.roles, "sales");
     if (!deptBySlug(params.dept)) throw notFound();
   },
-  head: ({ params }) => ({
-    meta: [{ title: `${deptBySlug(params.dept)?.label ?? "Sales"} sales — TSOMS` }],
-  }),
+  head: ({ params }) => {
+    const title = `${deptBySlug(params.dept)?.label ?? "Sales"} sales — TSOMS`;
+    const description = `Department sales and invoices for ${deptBySlug(params.dept)?.label ?? "Tiger Sports"} in the Tiger Sports Commercial Management System.`;
+    return { meta: [
+      { title }, { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ] };
+  },
   component: SalesPage,
 });
 
@@ -48,8 +57,21 @@ type Sale = Tables<"sales_transactions">;
 
 function SalesPage() {
   const { dept: slug } = Route.useParams();
-  const dept = deptBySlug(slug)!;
-  const { roles } = Route.useRouteContext();
+  const dept = deptBySlug(slug);
+  if (!dept) throw notFound();
+  return <DepartmentSalesPage dept={dept} />;
+}
+
+function DepartmentSalesPage({ dept }: { dept: Department }) {
+  const { roles, me } = Route.useRouteContext();
+  const staffOnly = staffSalesOnly(roles);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!staffOnly) return;
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, [staffOnly]);
+  const recentStart = recentSalesStart(now);
   const qc = useQueryClient();
   const [month, setMonth] = useState(monthStart(todayISO()));
   const [search, setSearch] = useState("");
@@ -61,6 +83,7 @@ function SalesPage() {
 
   const { data: summary } = useQuery({
     queryKey: ["report", "dept-summary", start, end],
+    enabled: !staffOnly,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("dept_summary", { p_start: start, p_end: end });
       if (error) throw error;
@@ -69,8 +92,20 @@ function SalesPage() {
   });
   const s = summary?.find((r) => r.department === dept.name);
 
+  const { data: todaySummary } = useQuery({
+    queryKey: ["sales", "staff-today", me.userId, dept.name],
+    enabled: staffOnly,
+    refetchInterval: staffOnly ? 30_000 : false,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("staff_sales_today", { p_department: dept.name });
+      if (error) throw error;
+      return data[0];
+    },
+  });
+
   const { data: top = [] } = useQuery({
     queryKey: ["report", "items", dept.name, start, end],
+    enabled: !staffOnly,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("item_sales", {
         p_department: dept.name,
@@ -83,18 +118,24 @@ function SalesPage() {
   });
 
   const { data, isFetching } = useQuery({
-    queryKey: ["sales", dept.name, start, end, search, page],
-    placeholderData: keepPreviousData,
+    queryKey: ["sales", dept.name, staffOnly ? me.userId : "review", staffOnly ? recentStart : start, staffOnly ? "recent" : end, search, page],
+    ...(staffOnly ? {} : { placeholderData: keepPreviousData }),
     queryFn: async () => {
       let q = supabase
         .from("sales_transactions")
         .select("*", { count: "exact" })
         .eq("department", dept.name)
-        .gte("tx_date", start)
-        .lte("tx_date", end)
-        .order("tx_date", { ascending: false })
-        .order("created_at", { ascending: false })
         .range(page * PAGE, page * PAGE + PAGE - 1);
+      if (staffOnly) {
+        q = q.eq("recorded_by_user_id", me.userId)
+          .gte("created_at", recentStart)
+          .lte("created_at", new Date().toISOString())
+          .order("created_at", { ascending: false });
+      } else {
+        q = q.gte("tx_date", start).lte("tx_date", end)
+          .order("tx_date", { ascending: false })
+          .order("created_at", { ascending: false });
+      }
       const t = search.trim().replace(/[,()]/g, " ");
       if (t)
         q = q.or(`customer_name_upper.ilike.%${t}%,item_name.ilike.%${t}%,invoice_no.ilike.%${t}%`);
@@ -115,7 +156,7 @@ function SalesPage() {
     qc.invalidateQueries({ queryKey: ["report"] });
   }
 
-  const canEdit = canEnterSales(roles);
+  const canEdit = canEditDepartmentSale(roles);
   const topMax = Math.max(1, ...top.map((t) => Number(t.total_sales)));
 
   return (
@@ -130,14 +171,14 @@ function SalesPage() {
         }
         actions={
           <>
-            <MonthPicker
+            {!staffOnly && <MonthPicker
               value={month}
               onChange={(m) => {
                 setMonth(m);
                 setPage(0);
               }}
-            />
-            {canEdit && (
+            />}
+            {canEnterSales(roles) && (
               <Button
                 onClick={() => {
                   setEditing(null);
@@ -150,7 +191,15 @@ function SalesPage() {
           </>
         }
       />
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {staffOnly ? (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <StatCard tone="ink" label="Total sold" value={mwk(todaySummary?.total_sold)} hint="Today" />
+          <StatCard label="Cash" value={mwk(todaySummary?.cash)} hint="Today" />
+          <StatCard label="Airtel" value={mwk(todaySummary?.airtel)} hint="Today" />
+          <StatCard label="Bank" value={mwk(todaySummary?.bank)} hint="Today" />
+          <StatCard tone="danger" label="Credit (new debt)" value={mwk(todaySummary?.credit)} hint="Today" />
+        </div>
+      ) : <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           tone="ink"
           label="Sales this month"
@@ -177,9 +226,9 @@ function SalesPage() {
               : "Management / volunteer items"
           }
         />
-      </div>
+      </div>}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
+      <div className={staffOnly ? "grid gap-6" : "grid gap-6 xl:grid-cols-[1fr_280px]"}>
         <Panel
           bodyClassName="p-0"
           title="Transactions"
@@ -300,13 +349,13 @@ function SalesPage() {
                 ))}
               </TableBody>
             </Table>
-            {data && data.rows.length === 0 && <Empty>No sales for this month yet.</Empty>}
+            {data && data.rows.length === 0 && <Empty>{staffOnly ? "No sales recorded by you in the last 24 hours." : "No sales for this month yet."}</Empty>}
           </div>
           <div className="px-4 pb-3">
             <Pager page={page} pageSize={PAGE} total={data?.count ?? 0} onPage={setPage} />
           </div>
         </Panel>
-        <Panel title="Best sellers">
+        {!staffOnly && <Panel title="Best sellers">
           {top.length === 0 ? (
             <Empty>Nothing sold yet.</Empty>
           ) : (
@@ -330,9 +379,9 @@ function SalesPage() {
               ))}
             </ul>
           )}
-        </Panel>
+        </Panel>}
       </div>
-      <SaleDialog dept={dept} open={open} onOpenChange={setOpen} editing={editing} />
+      <SaleDialog dept={dept} open={open} onOpenChange={setOpen} editing={editing} isAdmin={isAdmin(roles)} />
     </div>
   );
 }

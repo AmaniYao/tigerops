@@ -12,3 +12,9 @@
 - [ ] Automatic invoice numbers per department + recorded-by on sales
 - [ ] Daily department view, staff hide summary cards, print for finance/admin
 - [ ] Debtor ledger Show Settled fix, duplicate invoice/backdated warnings
+
+## Current request: staff department sales
+- [x] Staff-only Malawi today cards and own last-24-hour list
+- [x] Database-enforced staff recorder/time restriction
+- [x] Hide staff edit/month/best sellers; pass admin flag
+- [x] Verify staff isolation and unchanged reviewer access
