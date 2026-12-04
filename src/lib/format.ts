@@ -29,10 +29,20 @@ export function fmtDate(iso: string | null | undefined): string {
   const [y, m, d] = iso.slice(0, 10).split("-");
   return `${d}/${m}/${y}`;
 }
+/** All app dates use Malawi time. */
+export const APP_TIME_ZONE = "Africa/Blantyre";
+const isoDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: APP_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+/** YYYY-MM-DD for the given moment in Malawi time. */
+export function malawiDateISO(d: Date = new Date()): string {
+  return isoDay.format(d);
+}
 export function todayISO(): string {
-  const d = new Date();
-  const off = d.getTimezoneOffset();
-  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+  return malawiDateISO();
 }
 export function monthStart(iso: string): string {
   return `${iso.slice(0, 7)}-01`;

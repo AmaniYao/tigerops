@@ -22,9 +22,11 @@ import { requireArea } from "@/lib/session";
 import { useBalances, useDebtLines } from "@/lib/report-hooks";
 import { fmtDate, mwk, mwkShort, pct } from "@/lib/format";
 import { deptLabel } from "@/lib/departments";
-import { agingBucket } from "@/lib/debt";
+import { agingBucket, filterDebtors } from "@/lib/debt";
 
 export const Route = createFileRoute("/_authenticated/debtors")({
+  validateSearch: (search: Record<string, unknown>): { settled?: boolean } =>
+    search["settled"] === true || search["settled"] === "true" ? { settled: true } : {},
   beforeLoad: ({ context }) => requireArea(context.roles, "debtors"),
   head: () => ({ meta: [{ title: "Debtor ledger — TSOMS" }] }),
   component: DebtorsPage,
@@ -33,14 +35,21 @@ export const Route = createFileRoute("/_authenticated/debtors")({
 function DebtorsPage() {
   const { data: balances = [], isLoading } = useBalances();
   const [search, setSearch] = useState("");
-  const [showSettled, setShowSettled] = useState(false);
+  const showSettled = Route.useSearch().settled === true;
+  const navigate = Route.useNavigate();
+  const setShowSettled = (on: boolean) =>
+    navigate({ to: ".", search: on ? { settled: true } : {}, replace: true });
   const [selected, setSelected] = useState<{ key: string; name: string } | null>(null);
   const [payFor, setPayFor] = useState<string | null>(null);
 
-  const owing = balances.filter((b) => Number(b.outstanding) > 0);
+  const rows = useMemo(
+    () =>
+      filterDebtors(balances, showSettled, search),
+    [balances, showSettled, search],
+  );
   const totals = useMemo(() => {
     const t = { out: 0, debt: 0, settled: 0, lines: 0, a: 0, b: 0, c: 0, d: 0, credit: 0 };
-    for (const r of balances) {
+    for (const r of rows) {
       t.out += Number(r.outstanding);
       t.debt += Number(r.total_debt);
       t.settled += Number(r.total_settled);
@@ -54,10 +63,7 @@ function DebtorsPage() {
     return t;
   }, [balances]);
 
-  const rows = (showSettled ? balances : owing).filter(
-    (b) => !search.trim() || (b.customer_name ?? "").includes(search.trim().toUpperCase()),
-  );
-  const top10 = owing.filter((b) => b.match_key !== "").slice(0, 10);
+  const top10 = rows.filter((b) => Number(b.outstanding) > 0).filter((b) => b.match_key !== "").slice(0, 10);
   const max = Math.max(1, ...top10.map((t) => Number(t.outstanding)));
 
   return (
@@ -72,7 +78,7 @@ function DebtorsPage() {
           tone="ink"
           label="Total outstanding"
           value={mwkShort(totals.out)}
-          hint={`${owing.length} customers · ${totals.lines} open lines`}
+          hint={`${rows.length} customers · ${totals.lines} open lines`}
         />
         <StatCard label="Debt created (all time)" value={mwkShort(totals.debt)} />
         <StatCard
@@ -183,7 +189,11 @@ function DebtorsPage() {
                 ))}
               </TableBody>
             </Table>
-            {!isLoading && rows.length === 0 && <Empty>No customers match.</Empty>}
+            {!isLoading && rows.length === 0 && <Empty>
+                {showSettled
+                  ? "No settled customers found."
+                  : "No customers with outstanding balances found."}
+              </Empty>}
           </div>
         </Panel>
         <Panel title="Top 10 debtors">

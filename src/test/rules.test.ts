@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { canAccess, canDeleteRecords, canEditPrices, canEnterSales } from "@/lib/roles";
 import { findPrice, lineTotal, unpaidBalance, type PriceRow } from "@/lib/pricing";
-import { agingBucket, allocateOldestFirst, isComplimentary, reminderPriority } from "@/lib/debt";
-import { nameKey, upperName } from "@/lib/format";
+import { agingBucket, allocateOldestFirst, isComplimentary, reminderPriority, filterDebtors } from "@/lib/debt";
+import { malawiDateISO, nameKey, upperName } from "@/lib/format";
 
 describe("role permissions", () => {
   it("staff cannot open payments, debtor ledger, reminders, reports, dashboard or prices", () => {
@@ -169,5 +169,30 @@ describe("multi-line invoice save", () => {
   it("keeps legacy workbook Dr separate from new credit when editing", () => {
     const [r] = splitInvoicePayments([10000], { cash: 2000, credit: 3000 }, 5000);
     expect(r).toEqual({ paid_cash: 2000, paid_airtel: 0, paid_bank: 0, paid_dr_credit: 5000, credit_allocated: 3000 });
+  });
+});
+
+describe("debtor ledger toggle", () => {
+  const rows = [
+    { customer_name: "ANNA", outstanding: 500, total_debt: 500 },
+    { customer_name: "BEN", outstanding: 0, total_debt: 300 },
+    { customer_name: "CARL", outstanding: 0, total_debt: 0 },
+    { customer_name: "ANDY", outstanding: -50, total_debt: 100 },
+  ];
+  it("off shows only owing customers", () => {
+    expect(filterDebtors(rows, false, "").map((r) => r.customer_name)).toEqual(["ANNA"]);
+  });
+  it("on shows only settled customers who had debt", () => {
+    expect(filterDebtors(rows, true, "").map((r) => r.customer_name)).toEqual(["BEN", "ANDY"]);
+  });
+  it("search applies after the toggle", () => {
+    expect(filterDebtors(rows, true, "an").map((r) => r.customer_name)).toEqual(["ANDY"]);
+  });
+});
+
+describe("Malawi dates", () => {
+  it("rolls to the next day at 22:00 UTC", () => {
+    expect(malawiDateISO(new Date("2026-12-04T21:59:00Z"))).toBe("2026-12-04");
+    expect(malawiDateISO(new Date("2026-12-04T22:00:00Z"))).toBe("2026-12-05");
   });
 });

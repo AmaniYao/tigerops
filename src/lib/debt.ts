@@ -52,3 +52,20 @@ export function fillTemplate(
     .replaceAll("{Date}", v.date)
     .replaceAll("{Days}", String(v.days));
 }
+
+interface DebtorRow {
+  customer_name: string | null;
+  outstanding: number | string | null;
+  total_debt: number | string | null;
+}
+/** Toggle first (owing vs settled-with-past-debt), then search; input order (sorting) is kept. */
+export function filterDebtors<T extends DebtorRow>(rows: T[], showSettled: boolean, search: string): T[] {
+  const q = search.trim().toUpperCase();
+  return rows
+    .filter((b) =>
+      showSettled
+        ? Number(b.total_debt) > 0 && Number(b.outstanding) <= 0
+        : Number(b.outstanding) > 0,
+    )
+    .filter((b) => !q || (b.customer_name ?? "").includes(q));
+}
