@@ -8,6 +8,9 @@ import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { fetchAll } from "@/lib/fetch-all";
+import { ALL_RECORDERS, filterRecorderSales, recorderItemSales, recorderNames, recorderSalesSummary, recorderSavedAt } from "@/lib/sales-recorders";
 import {
   Table,
   TableBody,
@@ -75,6 +78,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
   const qc = useQueryClient();
   const [month, setMonth] = useState(monthStart(todayISO()));
   const [search, setSearch] = useState("");
+  const [recorder, setRecorder] = useState(ALL_RECORDERS);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Sale | null>(null);
@@ -90,7 +94,6 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
       return data;
     },
   });
-  const s = summary?.find((r) => r.department === dept.name);
 
   const { data: todaySummary } = useQuery({
     queryKey: ["sales", "staff-today", me.userId, dept.name],
@@ -103,7 +106,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
     },
   });
 
-  const { data: top = [] } = useQuery({
+  const { data: monthlyTop = [] } = useQuery({
     queryKey: ["report", "items", dept.name, start, end],
     enabled: !staffOnly,
     queryFn: async () => {
@@ -117,7 +120,23 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
     },
   });
 
-  const { data, isFetching } = useQuery({
+  const { data: loadedRows = [], isFetching: loadingReview } = useQuery({
+    queryKey: ["sales", "recorder-rows", dept.name, start, end],
+    enabled: !staffOnly,
+    queryFn: () => fetchAll<Sale>((from, to) => supabase
+      .from("sales_transactions").select("*").eq("department", dept.name)
+      .gte("tx_date", start).lte("tx_date", end)
+      .order("tx_date", { ascending: false }).order("created_at", { ascending: false })
+      .order("id", { ascending: false }).range(from, to)),
+  });
+  const names = recorderNames(loadedRows);
+  const filteredRows = filterRecorderSales(loadedRows, recorder, search);
+  const hasReviewFilter = recorder !== ALL_RECORDERS || !!search.trim();
+  const s = hasReviewFilter ? recorderSalesSummary(filteredRows) : summary?.find((r) => r.department === dept.name);
+  const top = hasReviewFilter ? recorderItemSales(filteredRows) : monthlyTop;
+
+  const { data: staffData, isFetching: loadingStaff } = useQuery({
+    enabled: staffOnly,
     queryKey: ["sales", dept.name, staffOnly ? me.userId : "review", staffOnly ? recentStart : start, staffOnly ? "recent" : end, search, page],
     ...(staffOnly ? {} : { placeholderData: keepPreviousData }),
     queryFn: async () => {
@@ -144,6 +163,11 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
       return { rows: data, count: count ?? 0 };
     },
   });
+
+  const data = staffOnly ? staffData : {
+    rows: filteredRows.slice(page * PAGE, page * PAGE + PAGE), count: filteredRows.length,
+  };
+  const isFetching = staffOnly ? loadingStaff : loadingReview;
 
   async function remove(id: string) {
     const { error } = await supabase.from("sales_transactions").delete().eq("id", id);
@@ -233,7 +257,20 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
           bodyClassName="p-0"
           title="Transactions"
           actions={
-            <div className="relative">
+            <div className="flex flex-wrap items-center gap-3">
+              {!staffOnly && <div className="flex items-center gap-2">
+                <label htmlFor="sales-recorder" className="text-sm whitespace-nowrap">Recorded by</label>
+                <Select value={recorder} onValueChange={(value) => { setRecorder(value); setPage(0); }}>
+                  <SelectTrigger id="sales-recorder" aria-label="Recorded by" className="w-48">
+                    <SelectValue placeholder="All" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={ALL_RECORDERS}>All</SelectItem>
+                    {names.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>}
+              <div className="relative">
               <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 className="h-9 w-64 pl-8"
@@ -244,6 +281,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                   setPage(0);
                 }}
               />
+              </div>
             </div>
           }
         >
@@ -253,6 +291,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                 <TableRow className="text-xs">
                   <TableHead>Date</TableHead>
                   <TableHead>Inv/CS</TableHead>
+                  {!staffOnly && <TableHead>Recorded by</TableHead>}
                   <TableHead>Customer</TableHead>
                   <TableHead>Product</TableHead>
                   <TableHead className="text-right">Qty</TableHead>
@@ -273,6 +312,10 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                       {fmtDate(r.tx_date)}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{r.invoice_no}</TableCell>
+                    {!staffOnly && <TableCell className="text-xs">
+                      <div>{r.recorded_by_name || "—"}</div>
+                      <div className="whitespace-nowrap text-muted-foreground">{recorderSavedAt(r.created_at)}</div>
+                    </TableCell>}
                     <TableCell className="max-w-40 truncate">
                       {r.customer_name_upper || (
                         <span className="text-muted-foreground">Walk-in</span>

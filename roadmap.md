@@ -18,3 +18,8 @@
 - [x] Restrict payment changes and customer edits to admin; keep customer creation admin/staff only
 - [x] Restrict Debt Reminders to admin
 - [x] Verify staff sale saving and unchanged admin, finance and director read access
+
+## Current request: department sale recorders
+- [ ] Show recorder names and Malawi save times for reviewer roles only
+- [ ] Filter department transactions and summary figures by recorder
+- [ ] Test filtering and verify the sales page; preserve staff behavior
