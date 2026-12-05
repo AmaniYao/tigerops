@@ -64,7 +64,7 @@ function DebtorsPage() {
       t.credit += Number(r.credit_balance);
     }
     return t;
-  }, [balances]);
+  }, [rows]);
 
   const top10 = rows.filter((b) => Number(b.outstanding) > 0).filter((b) => b.match_key !== "").slice(0, 10);
   const max = Math.max(1, ...top10.map((t) => Number(t.outstanding)));
