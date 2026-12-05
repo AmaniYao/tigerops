@@ -36,7 +36,8 @@ const ROLE_HELP: Record<AppRole, string> = {
   finance:
     "Sees all sales and reports; manages payments, debtor ledger and reminders. Cannot change prices or users.",
   admin: "Full access including prices, settings, users and data import.",
-  director: "Reviews dashboard, sales, customers, payments, debts and reports. No operations or administration access.",
+  director:
+    "Directors can access Dashboard, Department Sales, Customers, Payments Log, Debtor Ledger, and Reports. Directors cannot access Debt Reminders, Stock, Expenditures, Float/Petty Cash, Advance Liability, Administration modules, Performance Against Target, or Monthly Trend analytics.",
 };
 
 function UsersPage() {
