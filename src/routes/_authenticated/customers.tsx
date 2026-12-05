@@ -33,7 +33,7 @@ import {
   Panel,
 } from "@/components/app/ui-kit";
 import { requireArea } from "@/lib/session";
-import { canAccess, canEditCustomers, isAdmin } from "@/lib/roles";
+import { canAccess, canAddCustomers, canEditCustomers, isAdmin } from "@/lib/roles";
 import { useBalances } from "@/lib/report-hooks";
 import { fmtDate, upperName } from "@/lib/format";
 
@@ -86,9 +86,11 @@ function CustomersPage() {
         title="Customer dictionary"
         subtitle="One official UPPERCASE name per customer. Names that differ only by dots or spaces are treated as the same person."
         actions={
-          <Button onClick={() => setEditing("new")}>
-            <Plus /> New customer
-          </Button>
+          canAddCustomers(roles) ? (
+            <Button onClick={() => setEditing("new")}>
+              <Plus /> New customer
+            </Button>
+          ) : undefined
         }
       />
       <Panel

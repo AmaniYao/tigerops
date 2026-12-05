@@ -30,11 +30,11 @@ export const AREA_ACCESS: Record<Area, AppRole[]> = {
   customers: SALES_READ,
   payments: REVIEW,
   debtors: REVIEW,
-  reminders: FIN,
-  expenses: ALL,
-  float: ALL,
-  stock: ALL,
-  advances: ALL,
+  reminders: ADMIN,
+  expenses: FIN,
+  float: FIN,
+  stock: FIN,
+  advances: FIN,
   reports: REVIEW,
   prices: FIN,
   settings: ADMIN,
@@ -53,14 +53,13 @@ export const canDeleteRecords = (roles: AppRole[]) => isAdmin(roles);
 export const canEnterSales = (roles: AppRole[]) =>
   roles.includes("admin") || roles.includes("staff");
 export const canEditPrices = (roles: AppRole[]) => isAdmin(roles);
-export const canRecordPayments = (roles: AppRole[]) =>
-  roles.includes("admin") || roles.includes("finance");
-export const canEditCustomers = (roles: AppRole[]) =>
-  roles.includes("admin") || roles.includes("finance");
+export const canRecordPayments = (roles: AppRole[]) => isAdmin(roles);
+export const canEditCustomers = (roles: AppRole[]) => isAdmin(roles);
 export const canPrint = (roles: AppRole[]) => roles.some((r) => FIN.includes(r));
 export const canSeeSalesSummary = (roles: AppRole[]) => roles.some((r) => REVIEW.includes(r));
 export const canSeeDashboardPerformance = (roles: AppRole[]) => roles.some((r) => FIN.includes(r));
-export const canAddCustomers = (roles: AppRole[]) => roles.some((r) => ALL.includes(r));
+export const canAddCustomers = (roles: AppRole[]) =>
+  roles.includes("admin") || roles.includes("staff");
 
 export function homePath(roles: AppRole[]): "/dashboard" | "/sales/$dept" {
   return canAccess(roles, "dashboard") ? "/dashboard" : "/sales/$dept";

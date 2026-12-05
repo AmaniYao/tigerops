@@ -21,11 +21,13 @@ export function CustomerPicker({
   value,
   onChange,
   allowEmpty = true,
+  allowAdd = true,
   placeholder = "Walk-in (no name)",
 }: {
   value: string;
   onChange: (name: string) => void;
   allowEmpty?: boolean;
+  allowAdd?: boolean;
   placeholder?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -101,7 +103,7 @@ export function CustomerPicker({
                   <Check className={cn("opacity-0", !value && "opacity-100")} /> {placeholder}
                 </CommandItem>
               )}
-              {typed && !exact && (
+              {allowAdd && typed && !exact && (
                 <CommandItem value="__add" onSelect={addNew}>
                   <Plus /> Add “{typed}” as new customer
                 </CommandItem>

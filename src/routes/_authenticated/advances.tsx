@@ -41,7 +41,7 @@ import {
 import { CustomerPicker } from "@/components/app/customer-picker";
 import { insertEntry } from "@/components/app/entry-table";
 import { requireArea } from "@/lib/session";
-import { canDeleteRecords } from "@/lib/roles";
+import { canAddCustomers, canDeleteRecords } from "@/lib/roles";
 import { fetchAll } from "@/lib/fetch-all";
 import { DEPARTMENT_NAMES, deptLabel, PAYMENT_METHODS } from "@/lib/departments";
 import { fmtDate, mwk, mwkShort, todayISO } from "@/lib/format";
@@ -194,7 +194,11 @@ function AdvancesPage() {
         </Table>
         {rows.length === 0 && <Empty>No advance payments recorded yet.</Empty>}
       </Panel>
-      <AdvanceDialog open={open} onOpenChange={setOpen} />
+      <AdvanceDialog
+        open={open}
+        onOpenChange={setOpen}
+        allowAddCustomers={canAddCustomers(roles)}
+      />
     </div>
   );
 }
@@ -202,9 +206,11 @@ function AdvancesPage() {
 function AdvanceDialog({
   open,
   onOpenChange,
+  allowAddCustomers,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  allowAddCustomers: boolean;
 }) {
   const qc = useQueryClient();
   const [f, setF] = useState({
@@ -250,6 +256,7 @@ function AdvanceDialog({
               value={f.customer}
               onChange={(v) => set({ customer: v })}
               allowEmpty={false}
+              allowAdd={allowAddCustomers}
               placeholder="Choose customer"
             />
           </Field>

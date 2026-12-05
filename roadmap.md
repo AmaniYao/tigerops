@@ -13,8 +13,8 @@
 - [ ] Daily department view, staff hide summary cards, print for finance/admin
 - [ ] Debtor ledger Show Settled fix, duplicate invoice/backdated warnings
 
-## Current request: staff department sales
-- [x] Staff-only Malawi today cards and own last-24-hour list
-- [x] Database-enforced staff recorder/time restriction
-- [x] Hide staff edit/month/best sellers; pass admin flag
-- [x] Verify staff isolation and unchanged reviewer access
+## Current request: role permission changes
+- [x] Remove staff Operations access in navigation, routes and database policies
+- [x] Restrict payment changes and customer edits to admin; keep customer creation admin/staff only
+- [x] Restrict Debt Reminders to admin
+- [x] Verify staff sale saving and unchanged admin, finance and director read access

@@ -23,6 +23,7 @@ import { useBalances, useDebtLines } from "@/lib/report-hooks";
 import { fmtDate, mwk, mwkShort, pct } from "@/lib/format";
 import { deptLabel } from "@/lib/departments";
 import { agingBucket, filterDebtors } from "@/lib/debt";
+import { canRecordPayments } from "@/lib/roles";
 
 export const Route = createFileRoute("/_authenticated/debtors")({
   validateSearch: (search: Record<string, unknown>): { settled?: boolean } =>
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/_authenticated/debtors")({
 });
 
 function DebtorsPage() {
+  const { roles } = Route.useRouteContext();
+  const canPay = canRecordPayments(roles);
   const { data: balances = [], isLoading } = useBalances();
   const [search, setSearch] = useState("");
   const showSettled = Route.useSearch().settled === true;
@@ -172,7 +175,7 @@ function DebtorsPage() {
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      {b.match_key !== "" && Number(b.outstanding) > 0 && (
+                      {canPay && b.match_key !== "" && Number(b.outstanding) > 0 && (
                         <Button
                           size="sm"
                           variant="ghost"
@@ -226,12 +229,15 @@ function DebtorsPage() {
         selected={selected}
         onClose={() => setSelected(null)}
         onPay={(n) => setPayFor(n)}
+        canPay={canPay}
       />
-      <PaymentDialog
-        open={payFor !== null}
-        onOpenChange={(o) => !o && setPayFor(null)}
-        customer={payFor ?? ""}
-      />
+      {canPay && (
+        <PaymentDialog
+          open={payFor !== null}
+          onOpenChange={(o) => !o && setPayFor(null)}
+          customer={payFor ?? ""}
+        />
+      )}
     </div>
   );
 }
@@ -240,10 +246,12 @@ function CustomerSheet({
   selected,
   onClose,
   onPay,
+  canPay,
 }: {
   selected: { key: string; name: string } | null;
   onClose: () => void;
   onPay: (name: string) => void;
+  canPay: boolean;
 }) {
   const { data: lines = [] } = useDebtLines(selected?.key ?? null);
   const [all, setAll] = useState(false);
@@ -275,7 +283,7 @@ function CustomerSheet({
             </div>
             <div className="figures text-2xl font-semibold text-primary">{mwk(out)}</div>
           </div>
-          {selected?.key && out > 0 && (
+          {canPay && selected?.key && out > 0 && (
             <Button onClick={() => onPay(selected.name)}>
               <HandCoins /> Record payment
             </Button>

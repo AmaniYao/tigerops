@@ -1,30 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { canAccess, canDeleteRecords, canEditPrices, canEnterSales } from "@/lib/roles";
+import {
+  canAccess,
+  canAddCustomers,
+  canDeleteRecords,
+  canEditCustomers,
+  canEditPrices,
+  canEnterSales,
+  canRecordPayments,
+} from "@/lib/roles";
 import { findPrice, lineTotal, unpaidBalance, type PriceRow } from "@/lib/pricing";
 import { agingBucket, allocateOldestFirst, isComplimentary, reminderPriority, filterDebtors } from "@/lib/debt";
 import { malawiDateISO, nameKey, upperName } from "@/lib/format";
 
 describe("role permissions", () => {
-  it("staff cannot open payments, debtor ledger, reminders, reports, dashboard or prices", () => {
-    for (const a of [
-      "payments",
-      "debtors",
-      "reminders",
-      "reports",
-      "dashboard",
-      "prices",
-    ] as const) {
+  it("staff can open sales and customers but not Operations", () => {
+    expect(canAccess(["staff"], "sales")).toBe(true);
+    expect(canAccess(["staff"], "customers")).toBe(true);
+    for (const a of ["expenses", "float", "stock", "advances"] as const) {
       expect(canAccess(["staff"], a)).toBe(false);
     }
   });
-  it("staff can open sales, stock, expenses, float, advances and customers", () => {
-    for (const a of ["sales", "stock", "expenses", "float", "advances", "customers"] as const) {
-      expect(canAccess(["staff"], a)).toBe(true);
+  it("admin and finance keep Operations access while director stays blocked", () => {
+    for (const a of ["expenses", "float", "stock", "advances"] as const) {
+      expect(canAccess(["admin"], a)).toBe(true);
+      expect(canAccess(["finance"], a)).toBe(true);
+      expect(canAccess(["director"], a)).toBe(false);
     }
   });
-  it("finance sees reports and debts but cannot edit prices or manage users", () => {
-    expect(canAccess(["finance"], "debtors")).toBe(true);
-    expect(canAccess(["finance"], "reports")).toBe(true);
+  it("only admin can record payments", () => {
+    expect(canRecordPayments(["admin"])).toBe(true);
+    expect(canRecordPayments(["finance"])).toBe(false);
+    expect(canRecordPayments(["staff"])).toBe(false);
+    expect(canRecordPayments(["director"])).toBe(false);
+  });
+  it("admin and staff can add customers but only admin can edit them", () => {
+    expect(canAddCustomers(["admin"])).toBe(true);
+    expect(canAddCustomers(["staff"])).toBe(true);
+    expect(canAddCustomers(["finance"])).toBe(false);
+    expect(canAddCustomers(["director"])).toBe(false);
+    expect(canEditCustomers(["admin"])).toBe(true);
+    expect(canEditCustomers(["finance"])).toBe(false);
+    expect(canEditCustomers(["staff"])).toBe(false);
+  });
+  it("only admin can open debt reminders", () => {
+    expect(canAccess(["admin"], "reminders")).toBe(true);
+    expect(canAccess(["finance"], "reminders")).toBe(false);
+    expect(canAccess(["staff"], "reminders")).toBe(false);
+    expect(canAccess(["director"], "reminders")).toBe(false);
+  });
+  it("finance keeps read access to reports, payments, debts and customers", () => {
+    for (const a of ["reports", "payments", "debtors", "customers"] as const) {
+      expect(canAccess(["finance"], a)).toBe(true);
+    }
     expect(canEditPrices(["finance"])).toBe(false);
     expect(canAccess(["finance"], "users")).toBe(false);
   });
