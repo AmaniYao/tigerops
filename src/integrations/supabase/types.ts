@@ -51,6 +51,46 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_name: string
+          approval_status: string | null
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: number
+          new_values: Json | null
+          previous_values: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_name?: string
+          approval_status?: string | null
+          created_at?: string
+          entity_id: string
+          entity_type: string
+          id?: never
+          new_values?: Json | null
+          previous_values?: Json | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_name?: string
+          approval_status?: string | null
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: never
+          new_values?: Json | null
+          previous_values?: Json | null
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           created_at: string
@@ -320,6 +360,67 @@ export type Database = {
           is_active?: boolean
         }
         Relationships: []
+      }
+      sale_edit_requests: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          previous_values: NonNullable<Json>
+          proposed_values: NonNullable<Json>
+          reason: string
+          requested_by: string
+          requested_by_name: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sale_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          previous_values: NonNullable<Json>
+          proposed_values: NonNullable<Json>
+          reason: string
+          requested_by: string
+          requested_by_name?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sale_id: string
+          status?: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          previous_values?: NonNullable<Json>
+          proposed_values?: NonNullable<Json>
+          reason?: string
+          requested_by?: string
+          requested_by_name?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sale_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_edit_requests_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "debt_lines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sale_edit_requests_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sale_invoices: {
         Row: {
@@ -682,6 +783,10 @@ export type Database = {
           monthly_sales_target: number
         }[]
       }
+      review_sale_edit_request: {
+        Args: { p_action: string; p_note?: string; p_request_id: string }
+        Returns: string
+      }
       save_sale_invoice: {
         Args: { p_edit_id?: string; p_rows: Json }
         Returns: string
@@ -695,6 +800,10 @@ export type Database = {
           credit: number
           total_sold: number
         }[]
+      }
+      submit_sale_edit_request: {
+        Args: { p_reason: string; p_sale_id: string; p_values: Json }
+        Returns: string
       }
     }
     Enums: {

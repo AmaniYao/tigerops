@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Search } from "lucide-react";
+import { FilePenLine, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -30,6 +30,7 @@ import {
   StatCard,
 } from "@/components/app/ui-kit";
 import { SaleDialog } from "@/components/app/sale-dialog";
+import { RequestEditDialog } from "@/components/app/request-edit-dialog";
 import { deptBySlug, type Department } from "@/lib/departments";
 import { fmtDate, monthEnd, monthStart, mwk, mwkShort, todayISO } from "@/lib/format";
 import { canDeleteRecords, canEnterSales, isAdmin } from "@/lib/roles";
@@ -82,6 +83,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Sale | null>(null);
+  const [requestSale, setRequestSale] = useState<Sale | null>(null);
   const start = month;
   const end = monthEnd(month);
 
@@ -370,6 +372,11 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                       )}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-right">
+                      {staffOnly && (
+                        <Button size="sm" variant="ghost" className="h-7" onClick={() => setRequestSale(r)}>
+                          <FilePenLine className="h-3.5 w-3.5" /> Request edit
+                        </Button>
+                      )}
                       {canEdit && (
                         <Button
                           size="icon"
@@ -425,6 +432,14 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
         </Panel>}
       </div>
       <SaleDialog dept={dept} open={open} onOpenChange={setOpen} editing={editing} isAdmin={isAdmin(roles)} />
+      {requestSale && (
+        <RequestEditDialog
+          sale={requestSale}
+          dept={dept}
+          open
+          onOpenChange={(isOpen) => { if (!isOpen) setRequestSale(null); }}
+        />
+      )}
     </div>
   );
 }

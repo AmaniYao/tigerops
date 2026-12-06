@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
   BarChart3,
@@ -28,9 +28,11 @@ import {
   ClipboardCheck,
   PieChart,
   LineChart,
+  FilePenLine,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { BrandMark } from "./brand";
 import { canAccess, canPrint, ROLE_LABEL, type AppRole, type Area } from "@/lib/roles";
@@ -95,6 +97,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
         icon: Dumbbell,
         area: "sales",
       },
+      { label: "Edit requests", to: "/edit-requests", icon: FilePenLine, area: "editRequests" },
     ],
   },
   {
@@ -148,9 +151,11 @@ function useSignOut() {
 
 function SideNav({
   roles,
+  pendingCount,
   onNavigate,
 }: {
   roles: AppRole[];
+  pendingCount: number;
   onNavigate?: (() => void) | undefined;
 }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -184,7 +189,10 @@ function SideNav({
                       )}
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
-                      {item.label}
+                      {item.area === "editRequests" && !roles.includes("admin") ? "My requests" : item.label}
+                      {item.area === "editRequests" && roles.includes("admin") && pendingCount > 0 && (
+                        <Badge variant="warning" className="ml-auto px-1.5">{pendingCount}</Badge>
+                      )}
                     </Link>
                   </li>
                 );
@@ -237,13 +245,26 @@ export function AppShell({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const { data: pendingCount = 0 } = useQuery({
+    queryKey: ["sale-edit-requests", "pending-count"],
+    enabled: roles.includes("admin"),
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("sale_edit_requests")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "PENDING");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
   const sidebar = (onNavigate?: () => void) => (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="h-1.5 tiger-stripe" />
       <div className="px-5 py-5 text-sidebar-accent-foreground">
         <BrandMark />
       </div>
-      <SideNav roles={roles} onNavigate={onNavigate} />
+      <SideNav roles={roles} pendingCount={pendingCount} onNavigate={onNavigate} />
       <UserBox me={me} roles={roles} />
     </div>
   );

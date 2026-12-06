@@ -64,6 +64,13 @@
       "when": 1796430994423,
       "tag": "0008_restrict_staff_finance_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796547727821,
+      "tag": "0009_sale_edit_requests_and_audit_log",
+      "breakpoints": true
     }
   ]
 }

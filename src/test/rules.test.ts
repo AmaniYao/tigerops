@@ -55,6 +55,12 @@ describe("role permissions", () => {
     expect(canEditPrices(["finance"])).toBe(false);
     expect(canAccess(["finance"], "users")).toBe(false);
   });
+  it("only admin and staff can open sale edit requests", () => {
+    expect(canAccess(["staff"], "editRequests")).toBe(true);
+    expect(canAccess(["admin"], "editRequests")).toBe(true);
+    expect(canAccess(["finance"], "editRequests")).toBe(false);
+    expect(canAccess(["director"], "editRequests")).toBe(false);
+  });
   it("only admin deletes records; staff enter sales", () => {
     expect(canDeleteRecords(["staff"])).toBe(false);
     expect(canDeleteRecords(["finance"])).toBe(false);

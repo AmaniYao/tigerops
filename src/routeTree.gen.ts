@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdvancesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDebtorsRouteImport } from './routes/_authenticated/debtors'
+import { Route as AuthenticatedEditRequestsRouteImport } from './routes/_authenticated/edit-requests'
 import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
 import { Route as AuthenticatedFloatRouteImport } from './routes/_authenticated/float'
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
@@ -71,6 +72,12 @@ const AuthenticatedDebtorsRoute = AuthenticatedDebtorsRouteImport.update({
   path: '/debtors',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEditRequestsRoute =
+  AuthenticatedEditRequestsRouteImport.update({
+    id: '/edit-requests',
+    path: '/edit-requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedExpensesRoute = AuthenticatedExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
@@ -154,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/debtors': typeof AuthenticatedDebtorsRoute
+  '/edit-requests': typeof AuthenticatedEditRequestsRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/float': typeof AuthenticatedFloatRoute
   '/import': typeof AuthenticatedImportRoute
@@ -177,6 +185,7 @@ export interface FileRoutesByTo {
   '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/debtors': typeof AuthenticatedDebtorsRoute
+  '/edit-requests': typeof AuthenticatedEditRequestsRoute
   '/expenses': typeof AuthenticatedExpensesRoute
   '/float': typeof AuthenticatedFloatRoute
   '/import': typeof AuthenticatedImportRoute
@@ -202,6 +211,7 @@ export interface FileRoutesById {
   '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/debtors': typeof AuthenticatedDebtorsRoute
+  '/_authenticated/edit-requests': typeof AuthenticatedEditRequestsRoute
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/float': typeof AuthenticatedFloatRoute
   '/_authenticated/import': typeof AuthenticatedImportRoute
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/debtors'
+    | '/edit-requests'
     | '/expenses'
     | '/float'
     | '/import'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/debtors'
+    | '/edit-requests'
     | '/expenses'
     | '/float'
     | '/import'
@@ -274,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/customers'
     | '/_authenticated/dashboard'
     | '/_authenticated/debtors'
+    | '/_authenticated/edit-requests'
     | '/_authenticated/expenses'
     | '/_authenticated/float'
     | '/_authenticated/import'
@@ -353,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/debtors'
       fullPath: '/debtors'
       preLoaderRoute: typeof AuthenticatedDebtorsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/edit-requests': {
+      id: '/_authenticated/edit-requests'
+      path: '/edit-requests'
+      fullPath: '/edit-requests'
+      preLoaderRoute: typeof AuthenticatedEditRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/expenses': {
@@ -461,6 +481,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDebtorsRoute: typeof AuthenticatedDebtorsRoute
+  AuthenticatedEditRequestsRoute: typeof AuthenticatedEditRequestsRoute
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedFloatRoute: typeof AuthenticatedFloatRoute
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
@@ -482,6 +503,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDebtorsRoute: AuthenticatedDebtorsRoute,
+  AuthenticatedEditRequestsRoute: AuthenticatedEditRequestsRoute,
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedFloatRoute: AuthenticatedFloatRoute,
   AuthenticatedImportRoute: AuthenticatedImportRoute,

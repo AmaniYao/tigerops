@@ -20,6 +20,12 @@
 - [x] Verify staff sale saving and unchanged admin, finance and director read access
 
 ## Current request: department sale recorders
-- [ ] Show recorder names and Malawi save times for reviewer roles only
-- [ ] Filter department transactions and summary figures by recorder
-- [ ] Test filtering and verify the sales page; preserve staff behavior
+- [x] Show recorder names and Malawi save times for reviewer roles only
+- [x] Filter department transactions and summary figures by recorder
+- [x] Test filtering and preserve staff behavior
+
+## Current request: sale edit requests
+- [ ] Add staff request form and own-request status list
+- [ ] Add admin pending-request review page and menu badge
+- [ ] Add database-enforced request permissions and reusable audit log
+- [ ] Apply approvals through the existing invoice-saving function and test the rules

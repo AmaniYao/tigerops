@@ -3,6 +3,7 @@ export type AppRole = "admin" | "finance" | "staff" | "director";
 export type Area =
   | "dashboard"
   | "sales"
+  | "editRequests"
   | "customers"
   | "payments"
   | "debtors"
@@ -27,6 +28,7 @@ const SALES_READ: AppRole[] = [...ALL, "director"];
 export const AREA_ACCESS: Record<Area, AppRole[]> = {
   dashboard: REVIEW,
   sales: SALES_READ,
+  editRequests: ["admin", "staff"],
   customers: SALES_READ,
   payments: REVIEW,
   debtors: REVIEW,
