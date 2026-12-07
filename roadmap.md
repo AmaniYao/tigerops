@@ -1,4 +1,9 @@
 # TSOMS roadmap
+## Current request: Audit trail
+- [ ] Add admin-only Administration menu item and protected page
+- [ ] Display readable audit changes and Malawi times, filtered and paged in groups of 50
+- [ ] Verify access, filters, paging and existing audit security
+
 - [x] Database schema, roles and security
 - [x] Import existing Excel records
 - [x] Sign-in, approval and user management

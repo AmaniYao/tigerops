@@ -13,6 +13,13 @@ import { agingBucket, allocateOldestFirst, isComplimentary, reminderPriority, fi
 import { malawiDateISO, nameKey, upperName } from "@/lib/format";
 
 describe("role permissions", () => {
+  it("only admin can open the audit trail", () => {
+    expect(canAccess(["admin"], "auditTrail")).toBe(true);
+    for (const role of ["staff", "finance", "director"] as const) {
+      expect(canAccess([role], "auditTrail")).toBe(false);
+    }
+    expect(canAccess([], "auditTrail")).toBe(false);
+  });
   it("staff can open sales and customers but not Operations", () => {
     expect(canAccess(["staff"], "sales")).toBe(true);
     expect(canAccess(["staff"], "customers")).toBe(true);

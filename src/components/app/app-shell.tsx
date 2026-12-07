@@ -29,6 +29,7 @@ import {
   PieChart,
   LineChart,
   FilePenLine,
+  History,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -133,6 +134,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
       { label: "Price catalog", to: "/prices", icon: Tags, area: "prices" },
       { label: "Settings", to: "/settings", icon: Settings, area: "settings" },
       { label: "Users & roles", to: "/users", icon: Users, area: "users" },
+      { label: "Audit trail", to: "/audit-trail", icon: History, area: "auditTrail" },
       { label: "Import data", to: "/import", icon: Upload, area: "import" },
     ],
   },
