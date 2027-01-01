@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { FilePenLine, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +36,7 @@ import { fmtDate, monthEnd, monthStart, mwk, mwkShort, todayISO } from "@/lib/fo
 import { canDeleteRecords, canEnterSales, isAdmin } from "@/lib/roles";
 import { canEditDepartmentSale, recentSalesStart, staffSalesOnly } from "@/lib/staff-sales";
 import { requireArea } from "@/lib/session";
+import { canExpandParticipants } from "@/lib/invoice-people";
 
 export const Route = createFileRoute("/_authenticated/sales/$dept")({
   beforeLoad: ({ context, params }) => {
@@ -170,6 +171,22 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
     rows: filteredRows.slice(page * PAGE, page * PAGE + PAGE), count: filteredRows.length,
   };
   const isFetching = staffOnly ? loadingStaff : loadingReview;
+  const canExpand = canExpandParticipants(roles);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const expandedInvoice = data?.rows.find((row) => row.id === expanded)?.invoice_id;
+  const invoiceIds = [...new Set((data?.rows ?? []).flatMap((row) => row.invoice_id ? [row.invoice_id] : []))].sort();
+  const { data: invoiceHeaders = [], error: headersError } = useQuery({
+    queryKey: ["sales", "invoice-people", me.userId, invoiceIds],
+    enabled: invoiceIds.length > 0,
+    queryFn: () => fetchAll<Pick<Tables<"sale_invoices">, "id" | "party_size">>((from, to) => supabase.from("sale_invoices")
+      .select("id,party_size").in("id", invoiceIds).order("id").range(from, to)),
+  });
+  const { data: participantRows = [], isPending: loadingParticipants, error: participantsError } = useQuery({
+    queryKey: ["sales", "invoice-participants", me.userId, expandedInvoice],
+    enabled: canExpand && !!expandedInvoice,
+    queryFn: () => fetchAll<Tables<"invoice_participants">>((from, to) => supabase.from("invoice_participants")
+      .select("*").eq("invoice_id", expandedInvoice!).order("created_at").order("id").range(from, to)),
+  });
 
   async function remove(id: string) {
     const { error } = await supabase.from("sales_transactions").delete().eq("id", id);
@@ -293,6 +310,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                 <TableRow className="text-xs">
                   <TableHead>Date</TableHead>
                   <TableHead>Inv/CS</TableHead>
+                  <TableHead>People</TableHead>
                   {!staffOnly && <TableHead>Recorded by</TableHead>}
                   <TableHead>Customer</TableHead>
                   <TableHead>Product</TableHead>
@@ -309,11 +327,20 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
               </TableHeader>
               <TableBody className={isFetching ? "opacity-70" : ""}>
                 {data?.rows.map((r) => (
-                  <TableRow key={r.id} className="text-sm">
+                  <Fragment key={r.id}><TableRow className="text-sm">
                     <TableCell className="whitespace-nowrap figures text-xs">
                       {fmtDate(r.tx_date)}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{r.invoice_no}</TableCell>
+                    <TableCell>
+                      {!r.invoice_id ? "-" : canExpand ? <Button size="sm" variant="ghost" className="h-7"
+                        aria-label={`People for ${r.invoice_no || "invoice"}, ${r.item_name}`}
+                        aria-expanded={expanded === r.id}
+                        onClick={() => setExpanded(expanded === r.id ? null : r.id)}>
+                        {invoiceHeaders.find((invoice) => invoice.id === r.invoice_id)?.party_size ?? (headersError ? "!" : "…")}
+                        <span className="ml-1">{expanded === r.id ? "▾" : "▸"}</span>
+                      </Button> : invoiceHeaders.find((invoice) => invoice.id === r.invoice_id)?.party_size ?? (headersError ? "!" : "…")}
+                    </TableCell>
                     {!staffOnly && <TableCell className="text-xs">
                       <div>{r.recorded_by_name || "—"}</div>
                       <div className="whitespace-nowrap text-muted-foreground">{recorderSavedAt(r.created_at)}</div>
@@ -396,6 +423,16 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                       )}
                     </TableCell>
                   </TableRow>
+                  {canExpand && r.invoice_id && expanded === r.id && <TableRow>
+                    <TableCell colSpan={15} className="bg-muted/50">
+                      <div className="text-sm font-medium">Participants — {r.invoice_no}</div>
+                      {loadingParticipants ? <p className="text-sm text-muted-foreground">Loading participants…</p>
+                        : participantsError ? <p className="text-sm text-destructive">Could not load participants. Close and try again.</p>
+                        : participantRows.length ? <ul className="mt-1 list-inside list-disc text-sm">{participantRows.map((participant) => <li key={participant.id}>{participant.name}</li>)}</ul>
+                        : <p className="text-sm text-muted-foreground">No participants added.</p>}
+                    </TableCell>
+                  </TableRow>}
+                  </Fragment>
                 ))}
               </TableBody>
             </Table>

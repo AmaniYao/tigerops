@@ -39,6 +39,9 @@ import { DAY_TYPES, TIME_SLOTS, type Department } from "@/lib/departments";
 import { mwk, nameKey, todayISO } from "@/lib/format";
 import { isComplimentary } from "@/lib/debt";
 import { cn } from "@/lib/utils";
+import { InvoicePeople } from "./invoice-people";
+import { invoicePeopleError, invoicePeoplePayload, type InvoiceParticipant } from "@/lib/invoice-people";
+import { fetchAll } from "@/lib/fetch-all";
 
 type Sale = Tables<"sales_transactions">;
 
@@ -111,12 +114,30 @@ export function SaleDialog({
   const [h, setH] = useState(blankHead());
   const [lines, setLines] = useState<Line[]>([blankLine(dept, todayISO())]);
   const [busy, setBusy] = useState(false);
+  const [partySize, setPartySize] = useState("1");
+  const [participants, setParticipants] = useState<InvoiceParticipant[]>([]);
+  const showPeople = !editing || (isAdmin && !!editing.invoice_id);
+  const { data: existingPeople, isPending: loadingPeople, error: peopleLoadError } = useQuery({
+    queryKey: ["sales", "invoice-people-edit", editing?.invoice_id],
+    enabled: open && isAdmin && !!editing?.invoice_id,
+    queryFn: async () => {
+      const invoiceId = editing?.invoice_id;
+      if (!invoiceId) throw new Error("Invoice not found");
+      const { data, error } = await supabase.from("sale_invoices").select("party_size").eq("id", invoiceId).single();
+      if (error) throw error;
+      const people = await fetchAll<Tables<"invoice_participants">>((from, to) => supabase.from("invoice_participants")
+        .select("*").eq("invoice_id", invoiceId).order("created_at").order("id").range(from, to));
+      return { partySize: data.party_size, participants: people.map(({ customer_id, name }) => ({ customer_id, name })) };
+    },
+  });
   const setHead = (patch: Partial<typeof h>) => setH((p) => ({ ...p, ...patch }));
   const setLine = (key: number, patch: Partial<Line>) =>
     setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
 
   useEffect(() => {
     if (!open) return;
+    setPartySize("1");
+    setParticipants([]);
     if (editing) {
       setH({
         tx_date: editing.tx_date,
@@ -147,6 +168,13 @@ export function SaleDialog({
       setLines([blankLine(dept, todayISO())]);
     }
   }, [open, editing, dept]);
+
+  useEffect(() => {
+    if (open && existingPeople && editing?.invoice_id) {
+      setPartySize(String(existingPeople.partySize));
+      setParticipants(existingPeople.participants);
+    }
+  }, [open, existingPeople, editing?.invoice_id]);
 
   // Fill catalog prices for lines whose price was not typed by hand.
   useEffect(() => {
@@ -215,6 +243,14 @@ export function SaleDialog({
   }
 
   async function save(addAnother: boolean) {
+    if (showPeople) {
+      const error = invoicePeopleError(partySize, participants);
+      if (error) { toast.error(error); return; }
+      if (editing?.invoice_id && (loadingPeople || peopleLoadError)) {
+        toast.error("Invoice people details could not be loaded yet");
+        return;
+      }
+    }
     if (lines.some((l) => !l.item)) {
       toast.error("Choose a product on every line");
       return;
@@ -257,6 +293,7 @@ export function SaleDialog({
         const unit = Number(l.unit_price) || 0;
         const s = splits[i]!;
         return {
+          ...(i === 0 && showPeople ? invoicePeoplePayload(partySize, participants) : {}),
           tx_date: h.tx_date,
           invoice_no: invoice || null,
           department: dept.name,
@@ -291,6 +328,8 @@ export function SaleDialog({
       if (addAnother && !editing) {
         setH((p) => ({ ...blankHead(), tx_date: p.tx_date }));
         setLines([blankLine(dept, h.tx_date)]);
+        setPartySize("1");
+        setParticipants([]);
       } else onOpenChange(false);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
@@ -340,6 +379,10 @@ export function SaleDialog({
             <CustomerPicker value={h.customer} onChange={(v) => setHead({ customer: v })} />
           </Field>
         </div>
+
+        {showPeople && (editing?.invoice_id && loadingPeople ? <p className="text-sm text-muted-foreground">Loading people…</p>
+          : peopleLoadError ? <p className="text-sm text-destructive">Could not load invoice people details. Close and try again.</p>
+          : <InvoicePeople partySize={partySize} participants={participants} onPartySize={setPartySize} onParticipants={setParticipants} />)}
 
         <div className="space-y-3">
           {lines.map((l, i) => {

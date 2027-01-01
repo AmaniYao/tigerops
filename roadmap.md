@@ -34,3 +34,8 @@
 - [ ] Add admin pending-request review page and menu badge
 - [ ] Add database-enforced request permissions and reusable audit log
 - [ ] Apply approvals through the existing invoice-saving function and test the rules
+
+## Current request: invoice group details (step 1)
+- [ ] Add invoice-level people and participant storage with role-enforced access and atomic saving
+- [ ] Add optional People section to the invoice header and counts/participant expansion to department sales
+- [ ] Test group limits, saving, permissions and unchanged payment/debt behavior

@@ -46,12 +46,14 @@ export function CustomerPicker({
   allowEmpty = true,
   allowAdd = true,
   placeholder = "Walk-in (no name)",
+  onSelectCustomer,
 }: {
   value: string;
   onChange: (name: string) => void;
   allowEmpty?: boolean;
   allowAdd?: boolean;
   placeholder?: string;
+  onSelectCustomer?: (customer: { id: string; customer_name: string }) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -156,6 +158,7 @@ export function CustomerPicker({
                   value={c.customer_name}
                   onSelect={() => {
                     onChange(c.customer_name);
+                    onSelectCustomer?.(c);
                     setOpen(false);
                     setSearch("");
                   }}

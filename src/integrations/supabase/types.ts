@@ -239,6 +239,46 @@ export type Database = {
         }
         Relationships: []
       }
+      invoice_participants: {
+        Row: {
+          created_at: string
+          customer_id: string | null
+          id: string
+          invoice_id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          invoice_id: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          invoice_id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoice_participants_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoice_participants_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sale_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments_log: {
         Row: {
           amount: number
@@ -429,6 +469,7 @@ export type Database = {
           department: string
           id: string
           invoice_no: string
+          party_size: number
         }
         ComputedFields: never
         Insert: {
@@ -437,6 +478,7 @@ export type Database = {
           department: string
           id?: string
           invoice_no: string
+          party_size?: number
         }
         Update: {
           created_at?: string
@@ -444,6 +486,7 @@ export type Database = {
           department?: string
           id?: string
           invoice_no?: string
+          party_size?: number
         }
         Relationships: []
       }
