@@ -1,12 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useState } from "react";
-import { FilePenLine, Pencil, Plus, Search } from "lucide-react";
+import { CalendarIcon, ChevronLeft, ChevronRight, FilePenLine, Pencil, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchAll } from "@/lib/fetch-all";
@@ -37,8 +39,13 @@ import { canDeleteRecords, canEnterSales, isAdmin } from "@/lib/roles";
 import { canEditDepartmentSale, recentSalesStart, staffSalesOnly } from "@/lib/staff-sales";
 import { requireArea } from "@/lib/session";
 import { canExpandParticipants } from "@/lib/invoice-people";
+import { normalizeSalesDay, salesDayDate, salesDayFromDate, shiftSalesDay } from "@/lib/sales-days";
 
 export const Route = createFileRoute("/_authenticated/sales/$dept")({
+  validateSearch: (search: Record<string, unknown>): { day?: string; whole?: boolean } => ({
+    ...(typeof search["day"] === "string" ? { day: search["day"] } : {}),
+    ...(search["whole"] === true || search["whole"] === "true" ? { whole: true } : {}),
+  }),
   beforeLoad: ({ context, params }) => {
     requireArea(context.roles, "sales");
     if (!deptBySlug(params.dept)) throw notFound();
@@ -67,6 +74,66 @@ function SalesPage() {
   return <DepartmentSalesPage dept={dept} />;
 }
 
+function SalesDayPicker({
+  value,
+  wholeMonth,
+  onChange,
+  onWholeMonth,
+}: {
+  value: string;
+  wholeMonth: boolean;
+  onChange: (day: string) => void;
+  onWholeMonth: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-1 rounded-md border bg-card p-0.5">
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-8 w-8"
+        aria-label="Previous day"
+        onClick={() => onChange(shiftSalesDay(value, -1))}
+      >
+        <ChevronLeft />
+      </Button>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" className="h-8 min-w-32 px-2 text-sm font-medium" aria-label="Choose day">
+            <CalendarIcon />
+            {fmtDate(value)}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start">
+          <Calendar
+            mode="single"
+            selected={salesDayDate(value)}
+            onSelect={(date) => {
+              if (!date) return;
+              onChange(salesDayFromDate(date));
+              setOpen(false);
+            }}
+            initialFocus
+            className="p-3 pointer-events-auto"
+          />
+        </PopoverContent>
+      </Popover>
+      <Button
+        size="icon"
+        variant="ghost"
+        className="h-8 w-8"
+        aria-label="Next day"
+        onClick={() => onChange(shiftSalesDay(value, 1))}
+      >
+        <ChevronRight />
+      </Button>
+      <Button size="sm" variant={wholeMonth ? "secondary" : "ghost"} className="h-8 px-2" onClick={onWholeMonth}>
+        Whole month
+      </Button>
+    </div>
+  );
+}
+
 function DepartmentSalesPage({ dept }: { dept: Department }) {
   const { roles, me } = Route.useRouteContext();
   const staffOnly = staffSalesOnly(roles);
@@ -78,15 +145,27 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
   }, [staffOnly]);
   const recentStart = recentSalesStart(now);
   const qc = useQueryClient();
-  const [month, setMonth] = useState(monthStart(todayISO()));
+  const urlSearch = Route.useSearch();
+  const navigate = Route.useNavigate();
   const [search, setSearch] = useState("");
   const [recorder, setRecorder] = useState(ALL_RECORDERS);
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Sale | null>(null);
   const [requestSale, setRequestSale] = useState<Sale | null>(null);
-  const start = month;
-  const end = monthEnd(month);
+  const day = normalizeSalesDay(urlSearch.day, todayISO());
+  const wholeMonth = urlSearch.whole === true;
+  const month = monthStart(day);
+  const start = wholeMonth ? month : day;
+  const end = wholeMonth ? monthEnd(month) : day;
+  const selectDay = (nextDay: string) => {
+    setPage(0);
+    navigate({ to: ".", search: { day: nextDay }, replace: true });
+  };
+  const showWholeMonth = (nextMonth: string) => {
+    setPage(0);
+    navigate({ to: ".", search: { day: nextMonth, whole: true }, replace: true });
+  };
 
   const { data: summary } = useQuery({
     queryKey: ["report", "dept-summary", start, end],
@@ -214,13 +293,15 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
         }
         actions={
           <>
-            {!staffOnly && <MonthPicker
-              value={month}
-              onChange={(m) => {
-                setMonth(m);
-                setPage(0);
-              }}
-            />}
+            {!staffOnly && <>
+              <MonthPicker value={month} onChange={showWholeMonth} />
+              <SalesDayPicker
+                value={day}
+                wholeMonth={wholeMonth}
+                onChange={selectDay}
+                onWholeMonth={() => showWholeMonth(monthStart(day))}
+              />
+            </>}
             {canEnterSales(roles) && (
               <Button
                 onClick={() => {
@@ -245,7 +326,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
       ) : <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           tone="ink"
-          label="Sales this month"
+          label={wholeMonth ? "Sales this month" : `Sales on ${fmtDate(day)}`}
           value={mwkShort(s?.total_sales)}
           hint={`${s?.tx_count ?? 0} entries`}
         />
@@ -436,7 +517,7 @@ function DepartmentSalesPage({ dept }: { dept: Department }) {
                 ))}
               </TableBody>
             </Table>
-            {data && data.rows.length === 0 && <Empty>{staffOnly ? "No sales recorded by you in the last 24 hours." : "No sales for this month yet."}</Empty>}
+            {data && data.rows.length === 0 && <Empty>{staffOnly ? "No sales recorded by you in the last 24 hours." : wholeMonth ? "No sales for this month yet." : "No sales for this day yet."}</Empty>}
           </div>
           <div className="px-4 pb-3">
             <Pager page={page} pageSize={PAGE} total={data?.count ?? 0} onPage={setPage} />
